@@ -53,6 +53,36 @@
 </section>
 <section id="features" class="wrap features" aria-labelledby="features-title">
 <h2 id="features-title">功能特色</h2>
+<section class="linked-demo" id="calendar-workflow" aria-labelledby="linked-title">
+<h3 id="linked-title">日历、待办和日记联动</h3>
+<p>在日记里写下「确认营位」，它会出现在待办侧栏和当天的日历里。把它安排到 10:00–11:00，在日历勾选完成后，日记里的待办也会同步打勾。</p>
+<div class="demo-steps" role="group" aria-label="切换联动演示步骤">
+<button type="button" aria-pressed="false" aria-controls="demo-write">在日记里写</button>
+<button type="button" aria-pressed="true" aria-controls="demo-calendar">在日历里安排</button>
+<button type="button" aria-pressed="false" aria-controls="demo-complete">回日记看结果</button>
+</div>
+<figure class="demo-frame" id="demo-write" hidden>
+<a class="feature-shot" href="linked-write.webp" aria-label="放大查看 日记里的待办">
+<img src="linked-write.webp" width="2100" height="1155" loading="lazy" alt="12 月 11 日的日记正文和右侧待办栏同时显示「确认营位」与「核对装备清单」。">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+<figcaption>随手写在正文里的待办，也会列在右侧待办栏里。</figcaption>
+</figure>
+<figure class="demo-frame" id="demo-calendar">
+<a class="feature-shot" href="linked-calendar.webp" aria-label="放大查看 日历、待办侧栏和日记入口">
+<img src="linked-calendar.webp" width="2100" height="1155" loading="lazy" alt="日历中「确认营位」排在 10:00–11:00，右侧待办栏显示同一任务并注明来自 12 月 11 日的日记。日历顶部的蓝色笔尖是当天日记的入口。">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+<figcaption>左侧日历和右侧待办栏显示同一项任务。双击日期旁的蓝色笔尖，可打开当天日记。</figcaption>
+</figure>
+<figure class="demo-frame" id="demo-complete" hidden>
+<a class="feature-shot" href="linked-complete.webp" aria-label="放大查看 日历完成状态同步到日记">
+<img src="linked-complete.webp" width="2100" height="1155" loading="lazy" alt="返回 12 月 11 日的日记后，「确认营位」在正文和右侧待办栏都已勾选，正文旁保留了日程时间。">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+<figcaption>在日历里勾选完成，再双击任务回到原文。正文和待办栏都显示已完成。</figcaption>
+</figure>
+</section>
 <div class="feature-grid">
 <article class="feature-card">
 <div class="feature-copy">
