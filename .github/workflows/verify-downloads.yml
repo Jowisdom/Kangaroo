@@ -1,0 +1,58 @@
+name: Verify public downloads
+on:
+  push:
+    branches: [main]
+    paths:
+      - website/index.html
+      - .github/workflows/verify-downloads.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  downloads:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate the website, README and public release
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$version"
+          mkdir -p dist/check
+          for arch in x64 arm64; do
+            for suffix in "mac-$arch.dmg" "win-$arch.exe" "linux-$arch.deb" "linux-$arch.AppImage"; do
+              echo "Kangaroo-$version-$suffix" >> dist/check/expected
+            done
+          done
+          echo SHA256SUMS.txt >> dist/check/expected
+          while read -r name; do
+            grep -Fq "href=\"$base/$name\"" website/index.html
+            grep -Fq "($base/$name)" README.md
+            curl -fsSL --retry 3 --max-time 180 "$base/$name" -o "dist/check/$name"
+          done < dist/check/expected
+          cd dist/check
+          test "$(wc -l < SHA256SUMS.txt)" -eq 8
+          diff -u <(grep '^Kangaroo-' expected | sort) <(awk '{print $2}' SHA256SUMS.txt | sort)
+          sha256sum --strict --check SHA256SUMS.txt
+          for file in *.dmg; do
+            test "$(tail -c 512 "$file" | head -c 4)" = koly
+          done
+          for file in *.exe; do
+            test "$(head -c 2 "$file")" = MZ
+          done
+          for arch in arm64 x64; do
+            deb="Kangaroo-$version-linux-$arch.deb"
+            appimage="Kangaroo-$version-linux-$arch.AppImage"
+            test "$(dpkg-deb -f "$deb" Version)" = "$version"
+            test "$(dpkg-deb -f "$deb" Architecture)" = "${arch/x64/amd64}"
+            test "$(dd if="$appimage" bs=1 skip=8 count=2 status=none)" = AI
+            if [[ "$arch" == x64 ]]; then
+              file "$appimage" | grep 'x86-64'
+            else
+              file "$appimage" | grep 'aarch64'
+            fi
+          done
+          file Kangaroo-*
