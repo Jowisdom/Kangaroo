@@ -18,7 +18,7 @@
 </defs></svg>
 <header id="top"><nav class="wrap" aria-label="主导航">
 <a class="brand" href="#top"><img src="icon.png" width="37" height="37" alt="">Kangaroo</a>
-<div class="links"><a href="#together">文件与笔记</a><a href="#features">功能特色</a><a href="#faq">常见问题</a></div>
+<div class="links"><a href="#together">文件与笔记</a><a href="#features">功能特色</a><a href="#faq">常见问题</a><a href="#get">下载</a></div>
 <a class="git" href="https://github.com/Jowisdom/Kangaroo"><svg><use href="#github"/></svg>GitHub <span>↗</span></a>
 </nav></header>
 <main>
@@ -27,7 +27,7 @@
 <div class="intro">
 <h1>笔记和文件，<em>放在一起<svg viewBox="0 0 330 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q136-6 326 11Q162 6 5 18Z" fill="#e8a64d"/></svg></em></h1>
 <p>打开一个本地文件夹，开始写 Markdown 笔记。<br>把图片、PDF 和表格拖进正文，整篇笔记连同附件一起带走。</p>
-<div class="actions"><a class="primary" href="#get"><svg><use href="#down"/></svg>获取 Kangaroo</a><a href="#together" class="more">看看文件存在哪<svg><use href="#arrow"/></svg></a></div>
+<div class="actions"><a class="primary" href="#get"><svg><use href="#down"/></svg>下载 Kangaroo</a><a href="#together" class="more">看看文件存在哪<svg><use href="#arrow"/></svg></a></div>
 </div>
 <figure>
 <button class="frame" id="zoomBtn" aria-label="放大查看 Kangaroo 实际界面"><i aria-hidden="true"></i><img src="light.png" id="preview" width="2320" height="1240" alt="Kangaroo 实际界面，左侧是本地文件夹，右侧的湖边露营计划包含风景插图、待办和装备清单表格。" fetchpriority="high"><span><svg><use href="#zoom"/></svg></span></button>
@@ -66,9 +66,41 @@
 <details><summary>已有的 Markdown 或 TextBundle 怎么办？</summary><p>可以直接打开 Markdown 文件。导入 TextBundle 时，Kangaroo 会另建文档包，复制图片与附件并转换引用，原始文档仍会保留。</p></details>
 <details><summary>需要注册账号或一直联网吗？</summary><p>本地写作和搜索都不需要账号，也可以离线使用。工作区的搜索和待办索引可以重新生成，原始内容保存在你的文档包里。</p></details>
 </div></section>
-<section id="get"><img src="icon.png" width="64" height="64" loading="lazy" alt=""><h2>从一个文件夹开始</h2><p>适用于 macOS、Windows 和 Linux · MIT 开源</p>
-<div class="actions"><a class="primary" href="https://github.com/Jowisdom/Kangaroo/archive/refs/heads/main.zip"><svg><use href="#down"/></svg>下载源码 ZIP</a><a class="more" href="https://github.com/Jowisdom/Kangaroo/releases">查看历史安装包 <svg><use href="#arrow"/></svg></a></div>
-<p class="fine">当前展示的是 2.0.163，历史安装包的功能可能有所不同。<a href="https://github.com/Jowisdom/Kangaroo#quick-start">从源码运行 ↗</a></p>
+<section id="get" aria-labelledby="get-title">
+<h2 id="get-title">下载 Kangaroo</h2>
+<p>最新版本 <strong>2.0.163</strong>　·　选择你的操作系统与处理器</p>
+<div class="downloads">
+<div class="platform">
+<h3><img src="apple.svg" alt="" width="28" height="30">macOS</h3>
+<p>在「关于本机」中查看芯片类型。</p>
+<div class="packages">
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-mac-arm64.dmg" aria-label="下载 mac Apple 芯片 dmg"><span>Apple 芯片</span><small>DMG</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-mac-x64.dmg" aria-label="下载 mac Intel 芯片 dmg"><span>Intel 芯片</span><small>DMG</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+</div></div>
+<div class="platform">
+<h3><img src="windows.svg" alt="" width="28" height="30">Windows</h3>
+<p>使用 Intel 或 AMD 处理器，请选 x64。</p>
+<div class="packages">
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-win-x64.exe" aria-label="下载 win x64 exe"><span>x64</span><small>EXE</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-win-arm64.exe" aria-label="下载 win ARM64 exe"><span>ARM64</span><small>EXE</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+</div></div>
+<div class="platform">
+<h3><img src="linux.svg" alt="" width="28" height="30">Linux</h3>
+<p>Ubuntu 和 Debian 可直接安装 DEB。</p>
+<div class="packages">
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-linux-x64.AppImage" aria-label="下载 linux x64 AppImage"><span>x64</span><small>AppImage</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-linux-arm64.AppImage" aria-label="下载 linux ARM64 AppImage"><span>ARM64</span><small>AppImage</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-linux-x64.deb" aria-label="下载 linux x64 deb"><span>x64</span><small>DEB</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-linux-arm64.deb" aria-label="下载 linux ARM64 deb"><span>ARM64</span><small>DEB</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+</div></div>
+</div>
+<div class="release-links">
+<a href="https://github.com/Jowisdom/Kangaroo/releases/tag/v2.0.163">版本说明 ↗</a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/SHA256SUMS.txt">SHA-256 校验文件</a>
+<a href="https://github.com/Jowisdom/Kangaroo/archive/refs/tags/v2.0.163.zip">下载源码</a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases">历史版本 ↗</a>
+</div>
+<p class="notice">macOS 安装包未做开发者签名和公证，Windows 安装包未签名，系统可能提示无法验证发布者。<br>Linux 用户请先为 AppImage 文件添加执行权限。</p>
 </section>
 </main>
 <footer class="wrap"><a href="#top" class="brand"><img src="icon.png" width="28" height="28" alt="">Kangaroo</a><a href="https://github.com/Jowisdom/Kangaroo/issues">反馈问题 ↗</a><a href="https://github.com/Jowisdom/Kangaroo/blob/main/LICENSE">MIT License</a></footer>
