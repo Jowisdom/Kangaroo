@@ -1,0 +1,166 @@
+name: Kangaroo desktop release
+on:
+  push:
+    branches: ['codex/publish-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kangaroo-desktop-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.os }} ${{ matrix.arch }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, os: mac, arch: arm64 }
+          - { runner: macos-15-intel, os: mac, arch: x64 }
+          - { runner: windows-2025, os: win, arch: x64 }
+          - { runner: windows-11-arm, os: win, arch: arm64 }
+          - { runner: ubuntu-24.04, os: linux, arch: x64 }
+          - { runner: ubuntu-24.04-arm, os: linux, arch: arm64 }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLATFORM: ${{ matrix.os }}
+      ARCH: ${{ matrix.arch }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          architecture: ${{ matrix.arch }}
+          package-manager-cache: false
+      - name: Check release version and CPU
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const pkg = require('./package.json');
+          const lock = require('./package-lock.json');
+          assert.equal(pkg.version, lock.version);
+          assert.equal(pkg.version, lock.packages[''].version);
+          assert.equal(pkg.build.mac.identity, null);
+          assert.equal(process.arch, process.env.ARCH);
+          if (process.env.GITHUB_EVENT_NAME === 'push') {
+            assert.equal(process.env.GITHUB_REF_NAME, 'codex/publish-v' + pkg.version);
+          }
+          JS
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run regression tests
+        if: matrix.os == 'linux' && matrix.arch == 'x64'
+        run: npm test
+      - name: Prepare native files
+        run: |
+          if [[ "$PLATFORM" == mac ]]; then
+            rm -f build/copy-file-to-clipboard build/copy-file-to-clipboard.app/Contents/MacOS/copy-file-to-clipboard
+            node scripts/build-mac-clipboard-helper.js
+          elif [[ "$PLATFORM" == win && "$ARCH" == arm64 ]]; then
+            # Use this runner's unpacked resources for the ARM64 installer.
+            node <<'JS'
+            const fs = require('node:fs');
+            const file = 'build/installer.nsh';
+            const source = fs.readFileSync(file, 'utf8');
+            const local = require('node:path').resolve('dist/win-arm64-unpacked');
+            fs.writeFileSync(file, source.replace(/"[^"]*?\/dist\/win-arm64-unpacked\//g, () => '"' + local + '\\'));
+            JS
+          fi
+      - name: Build installers
+        run: |
+          set -o pipefail
+          if ! npx --no-install electron-builder "--$PLATFORM" "--$ARCH" --publish never 2>&1 | tee build-output.log; then
+            grep -Ei 'error|failed|fatal|cannot|not found|⨯' build-output.log | tail -12 | cut -c1-320 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
+      - name: Verify packaged app and collect installers
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          mkdir -p dist/release
+          case "$PLATFORM" in
+            mac)
+              app=(dist/mac*/Kangaroo.app)
+              cmp "${app[0]}/Contents/MacOS/Kangaroo" node_modules/electron/dist/Electron.app/Contents/MacOS/Electron
+              node scripts/packaged-worker-check.js "${app[0]}"
+              hdiutil verify dist/*.dmg
+              extensions=(dmg) ;;
+            win)
+              app=(dist/win*unpacked)
+              node scripts/packaged-worker-check.js "${app[0]}"
+              extensions=(exe) ;;
+            linux)
+              dpkg-deb --info dist/*.deb
+              test "$(dpkg-deb -f dist/*.deb Version)" = "$version"
+              test -s dist/linux*unpacked/resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+              file dist/*.AppImage | grep ELF
+              extensions=(AppImage deb) ;;
+          esac
+          for ext in "${extensions[@]}"; do
+            files=(dist/*."$ext")
+            test "${#files[@]}" = 1
+            file="${files[0]}"
+            test -s "$file"
+            test "$(wc -c < "$file")" -gt 40000000
+            mv "$file" "dist/release/Kangaroo-$version-$PLATFORM-$ARCH.$ext"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: installers-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/release/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  publish:
+    name: Publish verified release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: installers-*
+          path: dist/release
+          merge-multiple: true
+      - name: Check inventory and publish all platforms together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          tag="v$version"
+          cd dist/release
+          for arch in x64 arm64; do
+            for suffix in "mac-$arch.dmg" "win-$arch.exe" "linux-$arch.deb" "linux-$arch.AppImage"; do
+              test -s "Kangaroo-$version-$suffix"
+            done
+          done
+          sha256sum Kangaroo-* > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          [Kangaroo 官网和下载指南](https://jowisdom.github.io/Kangaroo/#get)
+
+          在本地文件夹中管理笔记、图片和附件。支持 Markdown 所见即所得编辑、PDF 预览、拼音搜索、日历与待办。
+
+          | 平台 | 安装包 |
+          | --- | --- |
+          | macOS | Apple 芯片选 mac-arm64.dmg，Intel 选 mac-x64.dmg |
+          | Windows | Intel 或 AMD 选 win-x64.exe，ARM 电脑选 win-arm64.exe |
+          | Linux | 按处理器选择 x64 或 arm64。Debian、Ubuntu 可安装 deb，其他发行版可为 AppImage 添加执行权限后运行 |
+
+          macOS 沿用 Electron 自带签名，未做开发者签名和公证。Windows 安装包未做代码签名。系统可能提示无法验证开发者。请从本页下载，并使用 SHA256SUMS.txt 核对文件。
+          NOTES
+          gh release create "$tag" Kangaroo-* SHA256SUMS.txt --target "$GITHUB_SHA" --title "Kangaroo $version" --notes-file "$RUNNER_TEMP/notes.md" --latest
