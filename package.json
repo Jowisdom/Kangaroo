@@ -1,0 +1,370 @@
+{
+  "name": "kangaroo",
+  "version": "2.0.163",
+  "description": "Kangaroo is a local bundle editor for Markdown, attachments, and preview-based writing.",
+  "homepage": "https://jowisdom.github.io/Kangaroo/",
+  "author": {
+    "name": "Wisdom",
+    "email": "wisdom@example.com"
+  },
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "predist": "node scripts/build-mac-clipboard-helper.js",
+    "predist:app": "node scripts/build-mac-clipboard-helper.js",
+    "predist:mac": "node scripts/build-mac-clipboard-helper.js",
+    "predist:mac:all": "node scripts/build-mac-clipboard-helper.js",
+    "test": "node scripts/smoke-check.js && node scripts/toolbar-check.js && node scripts/table-check.js && node scripts/link-display-check.js && node scripts/paste-behavior-check.js && node scripts/pdf-preview-check.js && node scripts/workspace-tree-scroll-check.js && node scripts/bundle-storage-check.js && node scripts/bundle-storage-async-check.js && node scripts/workspace-index-check.js && node scripts/search-core-check.js && node scripts/performance-guard-check.js && node scripts/attachment-size-check.js && node scripts/native-deps-check.js && node scripts/calendar-model-check.js && node scripts/calendar-reminders-check.js && node scripts/todo-move-safety-check.js && node scripts/todo-date-filter-check.js && node scripts/file-copy-check.js",
+    "test:calendar-ui": "node scripts/calendar-ui-check.js",
+    "test:calendar-dialog-ui": "node scripts/calendar-dialog-ui-check.js",
+    "test:context-menu-ui": "node scripts/context-menu-ui-check.js",
+    "test:todo-date-ui": "node scripts/todo-date-ui-check.js",
+    "test:attachment-duplicate-ui": "node scripts/attachment-duplicate-ui-check.js",
+    "test:top-chrome-ui": "node scripts/top-chrome-ui-check.js",
+    "test:toolbar-ui": "node scripts/editor-toolbar-ui-check.js",
+    "test:table-ui": "node scripts/table-ui-check.js",
+    "test:textbundle-ui": "node scripts/textbundle-save-ui-check.js",
+    "test:input-ui": "node scripts/input-validation-ui-check.js",
+    "test:text-color-ui": "node scripts/text-color-ui-check.js",
+    "test:pdf-export-ui": "node scripts/pdf-export-ui-check.js",
+    "afterExtract": "node scripts/ensure-electron-runtime.js",
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:app": "electron-builder --dir",
+    "dist:mac": "electron-builder --mac",
+    "dist:mac:all": "electron-builder --mac --x64 --arm64",
+    "dist:mac:amd64": "electron-builder --mac --x64",
+    "dist:mac:arm64": "electron-builder --mac --arm64",
+    "dist:win": "electron-builder --win --x64 --arm64",
+    "dist:win:amd64": "electron-builder --win --x64",
+    "dist:win:arm64": "electron-builder --win --arm64",
+    "dist:linux": "electron-builder --linux AppImage deb --arm64 --x64",
+    "dist:linux:amd64": "electron-builder --linux AppImage deb --x64",
+    "dist:linux:arm64": "electron-builder --linux AppImage deb --arm64"
+  },
+  "build": {
+    "appId": "com.wisdom.kangaroo",
+    "productName": "Kangaroo",
+    "beforePack": "scripts/electron-builder-before-pack.js",
+    "afterPack": "scripts/electron-builder-hooks.js",
+    "afterSign": "scripts/electron-builder-hooks.js",
+    "afterAllArtifactBuild": "scripts/electron-builder-hooks.js",
+    "afterExtract": "scripts/ensure-electron-runtime.js",
+    "disableAsarIntegrity": true,
+    "asarUnpack": [
+      "workspace-todo-worker.js",
+      "search-core.js",
+      "calendar-model.js",
+      "todo-date-filter.js",
+      "text-color.js",
+      "node_modules/pinyin-pro/**/*",
+      "node_modules/better-sqlite3/**/*",
+      "node_modules/bindings/**/*",
+      "node_modules/file-uri-to-path/**/*"
+    ],
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "icon": "build/kangarooicon.ico",
+    "compression": "normal",
+    "electronLanguages": [
+      "en-US",
+      "zh-CN"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "i18n.js",
+      "bundle-storage.js",
+      "bundle-input-validation.js",
+      "text-color.js",
+      "textbundle-import.js",
+      "search-core.js",
+      "calendar-model.js",
+      "renderer.js",
+      "tomato-dial.js",
+      "todo-date-filter.js",
+      "calendar-ui.js",
+      "calendar-reminders.js",
+      "calendar.css",
+      "workspace-todo-worker.js",
+      "wysiwyg-editor.js",
+      "table-editor.js",
+      "table-toolbar.js",
+      "editor-toolbar-ui.js",
+      "editor-toolbar.css",
+      "top-chrome.css",
+      "top-chrome-ui.js",
+      "table-layout.js",
+      "index.html",
+      "pomodoro-break.html",
+      "package.json",
+      "assets/doc_icon/**/*",
+      "assets/pomodoro/**/*",
+      "build/**/*",
+      "theme-assets/**/*",
+      "scripts/build-mac-clipboard-helper.js",
+      "scripts/ensure-electron-runtime.js",
+      "!node_modules/electron/**",
+      "!node_modules/@fontsource/fira-code/**",
+      "!node_modules/@fontsource/jetbrains-mono/**",
+      "!node_modules/@fontsource/libre-baskerville/**",
+      "!node_modules/@fontsource/long-cang/**",
+      "!node_modules/@fontsource/lxgw-wenkai/**",
+      "!node_modules/@fontsource/m-plus-rounded-1c/**",
+      "!node_modules/@fontsource/noto-sans-sc/**",
+      "!node_modules/@fontsource/noto-serif-sc/**",
+      "!node_modules/@fontsource/zcool-qingke-huangyou/**",
+      "!node_modules/@fontsource/zcool-xiaowei/**",
+      "!node_modules/@fortawesome/fontawesome-free/js/**",
+      "!node_modules/@fortawesome/fontawesome-free/metadata/**",
+      "!node_modules/@fortawesome/fontawesome-free/scss/**",
+      "!node_modules/@fortawesome/fontawesome-free/sprites/**",
+      "!node_modules/@fortawesome/fontawesome-free/sprites-full/**",
+      "!node_modules/@fortawesome/fontawesome-free/svgs/**",
+      "!node_modules/@fortawesome/fontawesome-free/svgs-full/**",
+      "!node_modules/**/{test,tests,__tests__,powered-test,docs,doc,example,examples,.github,.vscode}/**",
+      "!node_modules/**/*.map",
+      "!node_modules/**/*.ts",
+      "!node_modules/**/*.tsx",
+      "!node_modules/**/*.coffee",
+      "!node_modules/better-sqlite3/deps/**",
+      "!node_modules/better-sqlite3/*.gyp",
+      "!node_modules/better-sqlite3/build/Release/obj/**",
+      "!node_modules/**/src/**",
+      "!node_modules/**/coverage/**",
+      "!node_modules/**/benchmark{,s}/**",
+      "!node_modules/**/bench{,s}/**",
+      "!dist{,/**}",
+      "!.git{,/**}",
+      "!.idea{,/**}"
+    ],
+    "extraResources": [
+      {
+        "from": "build/copy-file-to-clipboard",
+        "to": "copy-file-to-clipboard"
+      },
+      {
+        "from": "build/copy-file-to-clipboard.app",
+        "to": "copy-file-to-clipboard.app"
+      },
+      {
+        "from": "node_modules/pdfjs-dist/wasm",
+        "to": "pdfjs-wasm"
+      },
+      {
+        "from": "node_modules/pdfjs-dist/cmaps",
+        "to": "pdfjs-cmaps"
+      },
+      {
+        "from": "node_modules/pdfjs-dist/standard_fonts",
+        "to": "pdfjs-standard-fonts"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "executableName": "Kangaroo",
+      "fileAssociations": [
+        {
+          "ext": "kangaroo",
+          "name": "Kangaroo Document",
+          "role": "Editor",
+          "description": "Kangaroo Document",
+          "mimeType": "application/x-kangaroo",
+          "isPackage": true,
+          "rank": "Owner"
+        },
+        {
+          "ext": "textbundle",
+          "name": "TextBundle Document",
+          "role": "Editor",
+          "description": "Legacy Kangaroo TextBundle Document",
+          "mimeType": "application/x-textbundle",
+          "isPackage": true,
+          "rank": "Owner"
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "${productName}-${version}-${arch}-setup.${ext}",
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Kangaroo",
+      "installerIcon": "build/kangarooicon.ico",
+      "uninstallerIcon": "build/kangarooicon.ico",
+      "include": "build/installer.nsh"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-${os}-${arch}-portable.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "maintainer": "Wisdom <wisdom@example.com>",
+      "icon": "build/icons",
+      "mimeTypes": [
+        "application/x-kangaroo",
+        "application/x-textbundle",
+        "inode/directory"
+      ],
+      "desktop": {
+        "entry": {
+          "MimeType": "application/x-kangaroo;application/x-textbundle;inode/directory;",
+          "StartupWMClass": "Kangaroo"
+        }
+      },
+      "fileAssociations": [
+        {
+          "ext": "kangaroo",
+          "name": "Kangaroo Document",
+          "description": "Kangaroo Document",
+          "mimeType": "application/x-kangaroo"
+        },
+        {
+          "ext": "textbundle",
+          "name": "TextBundle Document",
+          "description": "Legacy Kangaroo TextBundle Document",
+          "mimeType": "application/x-textbundle"
+        }
+      ]
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "python3-nautilus"
+      ],
+      "fpm": [
+        "--conflicts=textbundle-editor",
+        "--replaces=textbundle-editor",
+        "build/kangaroo-nautilus.py=/usr/share/nautilus-python/extensions/kangaroo.py"
+      ]
+    },
+    "mac": {
+      "identity": null,
+      "icon": "build/kangarooicon.png",
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ],
+      "extendInfo": {
+        "NSAppDataUsageDescription": "Kangaroo 需要读取你从微信等应用拖入的文件，以便将它们导入当前文档。",
+        "UTExportedTypeDeclarations": [
+          {
+            "UTTypeIdentifier": "com.wisdom.kangaroo.document",
+            "UTTypeDescription": "Kangaroo Document",
+            "UTTypeConformsTo": [
+              "com.apple.package"
+            ],
+            "UTTypeTagSpecification": {
+              "public.filename-extension": [
+                "kangaroo"
+              ],
+              "public.mime-type": "application/x-kangaroo"
+            }
+          }
+        ],
+        "UTImportedTypeDeclarations": [
+          {
+            "UTTypeIdentifier": "org.textbundle.package",
+            "UTTypeDescription": "TextBundle Document",
+            "UTTypeConformsTo": [
+              "com.apple.package"
+            ],
+            "UTTypeTagSpecification": {
+              "public.filename-extension": [
+                "textbundle"
+              ],
+              "public.mime-type": "application/x-textbundle"
+            }
+          }
+        ],
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Kangaroo Document",
+            "CFBundleTypeExtensions": [
+              "kangaroo"
+            ],
+            "LSItemContentTypes": [
+              "com.wisdom.kangaroo.document"
+            ],
+            "CFBundleTypeRole": "Editor",
+            "LSHandlerRank": "Owner",
+            "LSTypeIsPackage": true
+          },
+          {
+            "CFBundleTypeName": "TextBundle Document",
+            "CFBundleTypeExtensions": [
+              "textbundle"
+            ],
+            "LSItemContentTypes": [
+              "org.textbundle.package"
+            ],
+            "CFBundleTypeRole": "Editor",
+            "LSHandlerRank": "Owner",
+            "LSTypeIsPackage": true
+          },
+          {
+            "CFBundleTypeName": "Markdown Document",
+            "CFBundleTypeExtensions": [
+              "md",
+              "markdown",
+              "mdown",
+              "mkd"
+            ],
+            "LSItemContentTypes": [
+              "net.daringfireball.markdown"
+            ],
+            "CFBundleTypeRole": "Editor",
+            "LSHandlerRank": "Alternate"
+          }
+        ]
+      }
+    }
+  },
+  "devDependencies": {
+    "electron": "41.3.0",
+    "electron-builder": "26.15.3"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.2.7",
+    "@fontsource/ibm-plex-sans": "^5.2.8",
+    "@fortawesome/fontawesome-free": "^7.2.0",
+    "@fullcalendar/core": "6.1.19",
+    "@fullcalendar/daygrid": "6.1.19",
+    "@fullcalendar/interaction": "6.1.19",
+    "@fullcalendar/timegrid": "6.1.19",
+    "@tiptap/core": "^3.21.0",
+    "@tiptap/extension-image": "^3.21.0",
+    "@tiptap/extension-list": "^3.21.0",
+    "@tiptap/extension-table": "3.27.0",
+    "@tiptap/extension-underline": "^3.21.0",
+    "@tiptap/markdown": "^3.21.0",
+    "@tiptap/pm": "^3.21.0",
+    "@tiptap/starter-kit": "^3.21.0",
+    "better-sqlite3": "^12.11.1",
+    "diff-match-patch": "^1.0.5",
+    "docx-preview": "^0.4.1",
+    "exceljs": "^4.4.0",
+    "katex": "^0.16.47",
+    "markdown-it": "^14.1.1",
+    "pdfjs-dist": "^6.0.227",
+    "pinyin-pro": "^3.28.1",
+    "pptx-preview": "^1.0.7"
+  }
+}

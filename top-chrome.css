@@ -1,0 +1,765 @@
+/* Shared chrome tokens follow the active app theme; sage has its own light palette. */
+:root {
+    --top-bg: var(--sidebar-bg-start);
+    --top-header-bg: var(--sidebar-bg-start);
+    --top-tabs-bg: var(--inactive-tab-bg-start);
+    --top-active-bg: var(--editor-bg-start);
+    --top-text: var(--text);
+    --top-secondary: var(--text-soft);
+    --top-accent: var(--accent);
+    --top-hover: var(--menu-hover);
+    --top-border: var(--button-border);
+    --active-tab-fill: color-mix(in srgb, var(--top-accent) 18%, var(--top-active-bg));
+    --active-tab-shadow: inset 0 0 0 1px color-mix(in srgb, var(--top-accent) 38%, var(--top-border)),
+        inset 0 -2px 0 var(--top-accent);
+}
+/* Keep the legacy compact macOS tabs outside the Chrome-shaped theme overrides.
+   Every light theme follows the shared light structure: neutral surfaces,
+   an outlined active tab and a pale selected row. Only the accent is swapped.
+   accent-strong carries thin outlines and 9px markers because several base
+   accents (sage, gold, amber) are too light to read at those sizes; the soft
+   fills stay deliberately low-saturation instead of painting large colour
+   blocks. Pure white keeps its exact blue values as the reference. */
+:root[data-theme^="light-"] {
+    --light-accent: var(--accent-strong);
+    --light-accent-soft: color-mix(in srgb, var(--accent) 12%, white 88%);
+    --light-accent-hover: color-mix(in srgb, var(--accent) 18%, white 82%);
+    --light-accent-border: color-mix(in srgb, var(--accent) 32%, white 68%);
+    --light-floor: var(--button-border);
+    --light-surface: var(--editor-bg-start);
+}
+
+/* Keep the shared neutral shell here too; only the accent stays theme-coloured
+   for focus rings and selected states. */
+:root[data-theme="light-luoxiaohei"] {
+    --top-bg: #fafafa; --top-header-bg: #f7f7f7; --top-tabs-bg: #f2f2f2;
+    --top-active-bg: #ffffff; --top-text: #1a1d21; --top-secondary: #5f646b;
+    --top-accent: var(--accent); --top-hover: #eef1f5; --top-border: #e6e7e9;
+}
+/* One neutral shell for every dark theme as well: the titlebar, sidebar
+   header, tab strip floor and sidebar body now share #1f2228 in all five
+   dark themes. Accents stay in selection, outlines and heading markers. */
+:root[data-theme^="dark-"] {
+    --top-bg: #1f2228;
+    --top-header-bg: #1f2228;
+    --top-tabs-bg: #1f2228;
+    --sidebar-bg-start: #1f2228;
+    --sidebar-bg-end: #1f2228;
+    --tab-strip-bg-start: #1f2228;
+    --tab-strip-bg-end: #1f2228;
+}
+/* One neutral shell for every light theme. The titlebar, sidebar header,
+   tab strip and sidebar body circled in the user's screenshot were previously
+   #fafafa, #fafafa, #f2f2f2 and a #fafafa→#f8f8f8 gradient, so adjacent
+   bands read as four different whites. Pure white keeps its own all-white
+   surface; every other light theme now shares exactly one shell colour and
+   keeps its accent only in selection, outlines and markers. */
+:root[data-theme^="light-"] {
+    --top-bg: #fafafa;
+    --top-header-bg: #fafafa;
+    --top-tabs-bg: #fafafa;
+    --top-active-bg: #ffffff;
+    --sidebar-bg-start: #fafafa;
+    --sidebar-bg-end: #fafafa;
+    --tab-strip-bg-start: #fafafa;
+    --tab-strip-bg-end: #fafafa;
+}
+
+/* Liquid glass overrides its shell with translucent blue gradients. Keep the
+   glass shadows and rounded corners, but use the same neutral surfaces as the
+   other light themes so adjacent bands do not drift into blue. */
+
+
+body:not(.is-macos), body.is-macos { padding-top: 0; }
+.app-titlebar {
+    height: 40px; flex: 0 0 40px; display: flex; align-items: center;
+    padding-left: 14px; box-sizing: border-box; position: relative; z-index: 7000;
+    background: var(--top-bg); color: var(--top-text); border-bottom: 1px solid var(--top-border);
+    -webkit-app-region: drag; user-select: none;
+}
+.app-brand { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin-right: 12px; font-size: 14px; font-weight: 650; }
+.app-brand img { width: 16px; height: 16px; object-fit: contain; }
+.app-titlebar-space { -webkit-app-region: drag; flex: 0 0 32px; min-width: 32px; align-self: stretch; }
+#app-menu-bar { position: static; height: 100%; flex: 0 0 auto; align-items: center; padding: 0; gap: 2px; background: transparent; backdrop-filter: none; }
+#app-menu-bar .app-menu-group { height: 30px; -webkit-app-region: no-drag; }
+#app-menu-bar .app-menu-button { font-size: 13px !important; font-weight: 500 !important; padding: 0 12px !important; border-radius: 6px !important; color: var(--top-text) !important; }
+#app-menu-bar .app-menu-button:is(:hover,:focus-visible), #app-menu-bar .active > .app-menu-button { background: var(--top-hover) !important; }
+#app-menu-bar .app-menu-dropdown { top: 32px; max-height: calc(100vh - 48px); border-radius: 8px; border-color: var(--top-border); background: var(--top-bg); box-shadow: 0 8px 24px #0002; padding: 5px; min-width: 240px; }
+#app-menu-bar .app-menu-item { font-size: 13px; padding: 7px 10px; color: var(--top-text) !important; border-radius: 4px !important; display: flex; align-items: center; justify-content: space-between; gap: 20px; white-space: nowrap; }
+#app-menu-bar .app-menu-item::after { content: attr(data-shortcut); color: var(--top-secondary); font-size: 12px; }
+#app-menu-bar .app-menu-item:is(:hover,:focus-visible):not(:disabled) { background: var(--top-hover) !important; }
+#app-menu-bar .app-menu-item:disabled { opacity: .4; }
+#app-menu-bar .app-menu-separator { background: var(--top-border); }
+.window-controls { display: flex; height: 100%; flex: 0 0 auto; -webkit-app-region: no-drag; }
+.window-controls button { display: grid; place-items: center; width: 46px; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; color: var(--top-text); transform: none; }
+.window-controls button:hover { background: var(--top-hover); }
+.window-controls #window-close:hover { background: #c42b1c; color: white; }
+.window-controls svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1; }
+.window-controls .restore-shape, .window-maximized .window-controls .maximize-shape { display: none; }
+.window-maximized .window-controls .restore-shape { display: block; }
+:is(#app-titlebar, .tab-strip, .workspace-root, #sidebar-detail-header) :is(button,[role="tab"]):focus-visible { outline: 2px solid var(--top-accent); outline-offset: -2px; }
+body .main-content-drag-region, body .tab-strip-drag-region { display: none; }
+body.is-macos .app-titlebar { padding-left: 84px; }
+body.is-macos .window-controls { display: none; }
+body.is-macos :is(#sidebar,#right-sidebar),
+body.is-macos.sidebar-collapsed #sidebar,
+body.is-macos.right-sidebar-collapsed #right-sidebar { margin-top: 0; height: 100%; }
+body.is-macos :is(#sidebar-resizer,#right-sidebar-resizer) { top: 0; height: 100%; }
+body.is-macos #right-sidebar-resizer::after { display: none; }
+body :is(#sidebar,#right-sidebar) { border-top: 0; }
+/* Headers remain inside their existing flex columns, so resize/collapse needs no mirrored widths. */
+body :is(.workspace-root,#sidebar-detail-header), body.is-macos :is(.workspace-root,#sidebar-detail-header) {
+    height: 30px; min-height: 30px; box-sizing: border-box; flex-shrink: 0;
+    background: var(--top-header-bg); color: var(--top-text); border-bottom: 1px solid var(--top-border);
+    padding: 2px 8px;
+}
+body .workspace-root-header, body #sidebar-detail-header .timeline-panel-header-main { height: 25px; min-height: 0; align-items: center; }
+body :is(.workspace-root-title,#right-sidebar-title) { font-size: 12px; line-height: 20px; font-weight: 600; color: var(--top-text); }
+body .workspace-root-actions { gap: 0; }
+body :is(.workspace-root-action,#sidebar-detail-header .todo-header-button) { width: 24px; height: 24px; padding: 0; border-radius: 5px; border: 0; background: transparent; color: var(--top-secondary); box-shadow: none; }
+body :is(.workspace-root-action,#sidebar-detail-header .todo-header-button) i { font-size: 14px; }
+body :is(.workspace-root-action,#sidebar-detail-header .todo-header-button):hover { background: var(--top-hover); color: var(--top-text); transform: none; }
+#app-titlebar .tab-strip {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    align-items: center;
+    padding: 0 6px;
+    gap: 4px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-app-region: drag;
+}
+body .tab-strip::after, body .tab-strip::before { display: none; }
+body .editor-tabs { flex: 0 1 auto; max-width: calc(100% - 36px); align-items: flex-end; gap: 2px; overflow-y: hidden; -webkit-app-region: no-drag; }
+body .tab-strip .editor-tab {
+    height: 26px; min-height: 26px; flex: 0 1 auto; width: auto; max-width: 180px; min-width: 100px;
+    padding: 0 3px 0 8px; gap: 4px; margin: 0; border: 0; border-radius: 5px;
+    background: transparent; color: var(--top-secondary); box-shadow: none; cursor: default; font-family: inherit;
+}
+body.is-macos #app-titlebar .tab-strip .editor-tab {
+    flex: 0 1 180px;
+    width: 180px;
+}
+body .tab-strip .editor-tab:hover { background: var(--top-hover); color: var(--top-text); }
+#editor-tabs .editor-tab.active {
+    background: var(--active-tab-fill);
+    color: var(--top-text);
+    box-shadow: var(--active-tab-shadow);
+}
+#editor-tabs .editor-tab::after, body .tab-strip :is(.editor-tab-curve,.editor-tab-surface) { display: none; }
+#editor-tabs .editor-tab.active:not(.drag-over-left):not(.drag-over-right)::before { display: none; }
+body .tab-strip .editor-tab-label { font-size: 12px; line-height: 20px; font-weight: 400; flex: 1 1 auto; }
+body .tab-strip .editor-tab.active .editor-tab-label { font-weight: 600; }
+.editor-tab-icon { width: 14px; height: 14px; flex: 0 0 14px; color: var(--top-secondary); }
+body .tab-strip .editor-tab.active .editor-tab-icon { color: var(--top-text); }
+body .tab-strip .editor-tab-close { display: grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; padding: 0; margin: 0; border: 0; border-radius: 4px; font-size: 17px; line-height: 1; color: var(--top-secondary); background: transparent; box-shadow: none; opacity: 1; }
+body .tab-strip .editor-tab-close:hover { opacity: 1; background: var(--top-hover); transform: none; }
+body .tab-strip .editor-tab-close svg { width: 12px; height: 12px; pointer-events: none; }
+body .tab-strip-actions { flex: 0 0 28px; height: 34px; margin: 0; padding: 0; }
+#tab-add-button { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--top-secondary); font-size: 22px; font-weight: 400; box-shadow: none; }
+#tab-add-button:hover { background: var(--top-hover); }
+body .editor-shell-body { border-top: 0; }
+@media (max-width: 720px) {
+    .app-brand { margin-right: 8px; }
+    #app-menu-bar .app-menu-button { padding: 0 9px !important; }
+    .app-titlebar-space { min-width: 16px; }
+}
+
+/* Linux moves the tab strip out of the title bar and into the editor column. */
+body.is-linux .app-titlebar-space { flex: 1 1 auto; }
+/* Both rows must be the same height or the strip's floor and the sidebar
+   header's border-bottom land on different lines. index.html sizes the sidebar
+   headers with var(--workspace-header-height, 40px) at a higher specificity than
+   the 30px rule further up this file, so the variable — not a height override —
+   is what has to change. Declaring it here also covers the right sidebar header,
+   which no height override in this file reaches. */
+body.is-linux {
+    --workspace-header-height: 36px;
+    --active-tab-fill: var(--editor-bg-start);
+    --active-tab-shadow: none;
+    --active-tree-shadow: inset 0 0 0 1px var(--top-border);
+}
+body.is-linux #editor-shell > .tab-strip {
+    flex: 0 0 36px; height: 36px; min-height: 36px; width: 100%; box-sizing: border-box;
+    align-items: center; padding: 0 6px; gap: 4px;
+    background: var(--top-header-bg); border-bottom: 1px solid var(--top-border);
+    -webkit-app-region: no-drag; z-index: 1;
+}
+/* Chrome-style connected tabs: the active tab sits flush against the editor
+   below it, so it must paint the editor's own background and reach the strip's
+   floor. Three things make that work:
+   1. The strip's bottom border is replaced by an ::after line painted *under*
+      the tabs, so the active tab can cover it without any negative offsets.
+   2. The tabs keep overflow-x:auto for scrolling, which forces overflow-y to
+      clip — so nothing may bleed past the container's bottom edge.
+   3. The strip must be visibly darker than the editor, or the active tab does
+      not read. Measured in light-luoxiaohei the stock --top-header-bg (#F3F6EF)
+      sat only 8 levels from the editor's rgb(251,252,249); Chrome separates the
+      two by ~34. Inactive tabs are transparent and so inherit this darker band.
+
+   The band must be derived from the theme, but neither existing token works on
+   its own: --tab-strip-bg-start sits within ~1 level of --editor-bg-start in
+   most themes (light-snow has both as pure white), and --accent ranges from
+   #8fa85f to #0a84ff. The band is therefore the editor's own colour nudged by
+   the accent, which keeps the hue theme-driven while keeping the active tab
+   (painted in --editor-bg-start) clearly readable against it. 26% is deliberate:
+   at 14% the band landed only ~12 levels from the editor in light-luoxiaohei and
+   was effectively invisible, so users could not tell a rebuild had happened at
+   all. 26% reaches ~30 levels, close to Chrome's ~34. Dark themes have a bright
+   accent, so there the band reads lighter rather than darker than the editor —
+   still an unmistakable contrast, and the join stays seamless either way. */
+body.is-linux #editor-shell > .tab-strip {
+    position: relative; align-items: flex-end; border-bottom: 0; gap: 0;
+    background: color-mix(in srgb, var(--accent) 26%, var(--editor-bg-start) 74%);
+}
+/* Every theme uses the shared neutral shell: the accent is reserved for
+   selected rows and active controls, so the band cannot pick up a second
+   colour from the 26% accent mix above. */
+:root[data-theme] body.is-linux #editor-shell > .tab-strip {
+    background: var(--tab-strip-bg-start);
+}
+body.is-linux #editor-shell > .tab-strip::after {
+    content: ""; display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: var(--top-border); pointer-events: none; z-index: 0;
+}
+/* The right padding is not slack: the active tab's right shoulder hangs 9px
+   outside the tab and overflow-x:auto clips at the padding box, so anything
+   under 10px would shave the curve. 10px keeps the shoulder intact while
+   pulling the + button in from the 16px it used to sit at (12px padding plus
+   the strip's 4px gap), which read as detached from the last tab. */
+body.is-linux #editor-shell > .tab-strip .editor-tabs {
+    max-width: calc(100% - 36px); align-items: flex-end; gap: 0;
+    align-self: flex-end; padding: 0 10px 0 12px; margin: 0;
+}
+body.is-linux #editor-shell > .tab-strip .tab-strip-actions {
+    height: 28px; flex: 0 0 28px; align-self: center; margin-left: 0;
+}
+/* Chrome's sizing: every tab is the same width, and they only shrink — all
+   together, by the same amount — once the strip can no longer fit them at that
+   width. A fixed flex-basis with shrink 1 gives exactly that: identical basis
+   plus identical shrink factor means the free space is shared equally, so the
+   tabs narrow in lockstep down to min-width, at which point the row stops
+   shrinking and .editor-tabs scrolls instead.
+   The width must be a length, not flex-basis 0 with grow 1: grow needs a
+   definite container width to divide, and at flex: 0 1 auto the container is
+   sized by its content, so the tabs would fall back to their own text widths
+   (measured before this change: 100 / 136.7 / 180 for three tabs) — and forcing
+   the container to flex: 1 1 auto to give them something to grow into pushed the
+   + button to the far right of the strip instead of following the last tab.
+   240px is Chrome's own maximum tab width; min-width is the floor. */
+body.is-linux #editor-shell > .tab-strip .editor-tab {
+    height: 30px; min-height: 30px; margin: 0; padding: 0 6px 0 10px; gap: 6px;
+    border: 0; border-radius: 8px 8px 0 0; background: transparent;
+    box-shadow: none; color: var(--top-secondary);
+    flex: 0 1 240px; width: 240px; max-width: 240px; min-width: 96px;
+}
+body.is-linux #editor-shell > .tab-strip .editor-tab:hover {
+    /* Lighten one step back towards the editor so hover always reads as
+       "brighter than the band" — never brighter than the active tab. */
+    background: color-mix(in srgb, var(--accent) 13%, var(--editor-bg-start) 87%);
+    color: var(--top-text); border-radius: 8px 8px 0 0;
+}
+/* No inset ring and no accent underline: both would draw a seam across the
+   join that makes the tab read as a separate pill. */
+body.is-linux #editor-shell > .tab-strip .editor-tab.active,
+body.is-linux #editor-shell > .tab-strip .editor-tab.active:hover {
+    background: var(--active-tab-fill); color: var(--top-text);
+    border: 0; border-radius: 8px 8px 0 0; box-shadow: var(--active-tab-shadow); z-index: 30;
+}
+/* Chrome's shape, measured by scanning a Chrome screenshot's outline (tab height
+   68 image px): top corner about 17x18 (26% of the height), straight side 30
+   (44%), then a flare about 20 wide and 26 tall where the same-coloured surface
+   below reaches OUTWARD past the tab. Scaled to our 30px tab that is an 8px top
+   corner and a 9x11 shoulder.
+   The flare is a true concave fillet: it leaves the tab's side vertically and
+   meets the surface below horizontally, so the bottom corner is round with no
+   angle in it. A shallow large-radius arc and a chamfer with small fillets were
+   both tried and both left a visible corner where the flare met the surface
+   below. Chrome's fillet is taller than it is wide, hence an elliptical arc
+   rather than a quarter circle.
+   The shoulder is a solid block of the tab colour placed outside the tab and
+   clipped to that arc; the right one is the same path mirrored. It sits at
+   bottom: 0 with no offset, so nothing extends past the strip's clip edge
+   (overflow-x:auto forces overflow-y:clip) and it cannot be cut off the way the
+   earlier downward-offset box-shadow was. */
+body.is-linux #editor-shell > .tab-strip .editor-tab.active .editor-tab-curve {
+    display: block; position: absolute; bottom: 0; width: 9px; height: 11px;
+    opacity: 1; pointer-events: none; background: var(--editor-bg-start);
+    box-shadow: none; border: 0; border-radius: 0;
+    clip-path: path("M 9 0 A 9 11 0 0 1 0 11 L 9 11 Z");
+}
+/* The 3px underline from index.html would paint a seam across the join. */
+body.is-linux #editor-shell > .tab-strip .editor-tab.active::after { display: none; }
+body.is-linux #editor-shell > .tab-strip .editor-tab.active .editor-tab-curve-left { left: -9px; }
+body.is-linux #editor-shell > .tab-strip .editor-tab.active .editor-tab-curve-right { right: -9px; transform: scaleX(-1); }
+body.is-linux #editor-shell > .tab-strip .editor-tab-surface { display: none; }
+/* Separators only between two inactive tabs — never against the active one. */
+body.is-linux #editor-shell > .tab-strip .editor-tab:not(.active) + .editor-tab:not(.active)::before {
+    display: block; content: ""; position: absolute; left: -1px; top: 8px; bottom: 8px;
+    width: 1px; background: var(--top-border); border-radius: 0; pointer-events: none;
+}
+body.is-linux #editor-shell > .tab-strip .editor-tab-close { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 999px; }
+/* Keep both labels on one line: the tab label's centre sits 3px below the row's
+   centre because the 30px tab is bottom-aligned inside the 36px strip, so the
+   sidebar title is nudged down by the same 3px (margin-top 6px inside a centred
+   flex row) to keep the two baselines level. */
+body.is-linux :is(.workspace-root-title, #right-sidebar-title) {
+    display: flex; align-items: center; min-height: 0; line-height: 20px;
+    margin-top: 6px;
+}
+/* The search panel's header row has to end on the same line as the tab strip.
+   index.html gives .sidebar-search-wrap padding 10px/8px around a 32px input and
+   a 34px scope button, so its border-bottom landed at y=93 while the strip's
+   floor is y=76 — 17px lower, which reads as a broken seam across the window.
+   Pinning the row to the same 36px and letting the input/button shrink to 26px
+   puts that border on y=76. The input keeps its own border and radius, so it
+   still reads as a field rather than a flat bar. */
+body.is-linux #search-panel .sidebar-search-wrap {
+    height: 36px; min-height: 36px; box-sizing: border-box;
+    padding: 0 10px; display: flex; align-items: center;
+    border-bottom: 1px solid var(--top-border);
+}
+body.is-linux #search-panel .sidebar-search-row { width: 100%; }
+body.is-linux #search-panel .sidebar-search .toolbar-search-input {
+    height: 26px; padding: 0 11px; border-radius: 9px;
+}
+body.is-linux #search-panel .sidebar-search-action {
+    width: 26px; height: 26px; border-radius: 9px;
+}
+body.is-linux.calendar-active #editor-shell > .tab-strip { display: none; }
+/* The strip already has its own row, so the narrow-window wrap is unnecessary. */
+@media (max-width: 620px) {
+    body.is-linux:not(.calendar-active) #app-titlebar { flex-wrap: nowrap; height: 40px; flex-basis: 40px; }
+    body.is-linux #app-titlebar :is(#app-menu-bar, .window-controls, .app-titlebar-space) { height: 100%; }
+}
+
+body #editor-shell { border-top: 0; }
+
+body .workspace-root { overflow-x: auto; scrollbar-width: none; }
+body .workspace-root-header { min-width: 186px; }
+
+body.calendar-active .app-titlebar-space { flex: 1; }
+#tab-context-menu { z-index: 7100; }
+@media (hover: hover) {
+    .tab-strip .editor-tab:not(.active, :hover, :focus-within) .editor-tab-close { opacity: 0; }
+}
+/* Give tabs their own row when menus and native window controls need the width. */
+@media (max-width: 620px) {
+    body:not(.calendar-active) #app-titlebar { flex-wrap: wrap; height: 74px; flex-basis: 74px; }
+    .app-titlebar-space { flex: 1; }
+    #app-titlebar :is(#app-menu-bar, .window-controls, .app-titlebar-space) { height: 39px; }
+    #app-titlebar .tab-strip { order: 1; flex: 1 0 100%; height: 34px; }
+}
+
+/* Quiet navigation surfaces keep the document visually dominant. The selected
+   row is the exception: the reference screenshot makes it a solid accent block
+   with white text, so the current item is findable at a glance. A 15% tint with
+   a 2px accent bar was too faint to do that — it read as a hover state.
+   --selection-text is declared per theme group at the end of this file: light
+   themes carry a mid-tone accent and take white, dark themes carry a bright
+   accent and take a dark ink instead. */
+body #sidebar .workspace-node-row.active {
+    background: var(--accent);
+    color: var(--selection-text, #ffffff);
+    box-shadow: none;
+}
+body #sidebar .workspace-node-row.active:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--accent-strong) 12%);
+    color: var(--selection-text, #ffffff);
+}
+/* Icons and the disclosure arrow inherit the row's text colour; without this
+   they keep their own accent/secondary colour and vanish against the solid fill. */
+body #sidebar .workspace-node-row.active :is(.workspace-node-icon, .workspace-node-toggle, .workspace-node-label) {
+    color: var(--selection-text, #ffffff);
+}
+body .workspace-tree { padding: 6px 6px 12px; }
+body :is(#sidebar, #right-sidebar) { border-radius: 0; }
+body .workspace-root-title {
+    display: block;
+    line-height: 24px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body .workspace-root-header { min-width: 0; }
+body .workspace-root-actions { flex-shrink: 0; }
+body .sidebar-empty { padding: 14px 12px; }
+
+/* Compact document gutters reserve space for text and embedded content. */
+:root body #editor-container .wysiwyg-editor-host {
+    padding: 16px 20px 64px;
+}
+
+body #preview-container { padding: 20px 24px 64px; }
+/* Navy uses a light title bar and a dark workspace navigation surface. */
+
+
+
+
+/* macOS moves the window through mouse events on empty chrome. */
+body.is-macos :is(.app-titlebar, .app-titlebar-space, #app-titlebar .tab-strip) {
+    -webkit-app-region: no-drag;
+}
+
+/* Sidebar lists share the workspace tree's density on every platform. */
+body :is(#attachment-panel, #todo-panel) { padding: 6px 6px 12px; font-size: 13px; }
+#attachment-panel .attachment-section { margin: 0; padding: 8px 0 6px; }
+#attachment-panel .attachment-section:first-of-type { padding-top: 0; }
+#attachment-panel .attachment-section-head { align-items: center; gap: 6px; margin: 0 6px 4px; min-height: 24px; }
+#attachment-panel .attachment-section-title { flex-shrink: 0; font-size: 12px; line-height: 18px; }
+#attachment-panel .attachment-section-meta { font-size: 11px; line-height: 16px; }
+#attachment-panel .attachment-referenced-list { margin-top: 0; }
+#attachment-panel .attachment-item {
+    box-sizing: border-box; min-height: 26px; margin-top: 2px; margin-bottom: 2px;
+    margin-right: 0; padding: 3px 6px; border: 0; border-radius: 5px;
+    background: transparent; box-shadow: none; transform: none;
+}
+#attachment-panel .attachment-item.missing { margin-left: 0; }
+#attachment-panel .attachment-item-row { gap: 6px; }
+#attachment-panel .attachment-item-icon { width: 14px; height: 14px; margin-top: 0; }
+#attachment-panel .attachment-toggle.empty { display: none; }
+#attachment-panel .attachment-title { font-size: 13px; line-height: 20px; font-weight: 400; }
+#attachment-panel .attachment-item:hover { background: var(--panel-hover); }
+#attachment-panel .attachment-item.is-selected {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    box-shadow: inset 2px 0 0 var(--accent);
+}
+#attachment-panel .attachment-item.is-selected .attachment-title { font-weight: 600; }
+#attachment-panel .attachment-children { margin-top: 2px; margin-left: 14px; padding-left: 8px; }
+#attachment-panel .attachment-child { min-height: 26px; box-sizing: border-box; padding: 3px 4px; font-size: 13px; line-height: 20px; border-radius: 4px; }
+#attachment-panel .attachment-section-action-button { width: 24px; height: 24px; border-radius: 5px; }
+#attachment-panel .attachment-inline-rename-input { font-size: 13px; }
+
+#todo-panel .todo-view-controls { padding: 0 0 6px; gap: 4px; }
+#todo-panel .todo-view-controls button { min-height: 26px; padding: 3px 8px; font-size: 12px; line-height: 20px; border-radius: 5px !important; }
+#todo-panel .todo-date-filters { padding: 0 0 6px; gap: 2px; }
+#todo-panel .todo-date-filters button { min-height: 26px; padding: 3px 6px; gap: 6px; font-size: 13px; line-height: 20px; border-radius: 5px !important; }
+#todo-panel .todo-date-filters button > i { width: 14px; font-size: 13px; }
+#todo-panel .todo-date-filter-count { min-width: 18px; padding: 0 4px; font-size: 11px; line-height: 18px; }
+#todo-panel #todo-container { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+#todo-panel .todo-date-heading { padding: 4px 6px; font-size: 12px; font-weight: 600; }
+#todo-panel .todo-date-section { padding: 6px 6px 2px; font-size: 11px; }
+#todo-panel .todo-group { margin: 0; }
+#todo-panel .todo-group-title { padding: 6px 6px 3px; font-size: 12px; }
+#todo-panel .todo-document-title { padding: 5px 6px 2px; font-size: 12px; font-weight: 600; }
+#todo-panel .todo-item, #todo-panel #todo-container > .todo-item {
+    box-sizing: border-box;
+    min-height: calc(20px + 2 * var(--todo-item-spacing, 3px));
+    margin: 2px 0;
+    padding: var(--todo-item-spacing, 3px) 6px;
+    gap: 6px;
+    border: 0; border-radius: 5px;
+}
+#todo-panel .todo-item-checkbox { width: 14px; height: 14px; margin: 3px 0; }
+#todo-panel .todo-item-meta { font-size: 13px; line-height: 20px; }
+#todo-panel .todo-source-icon { width: 14px; margin-right: 4px; font-size: 12px; }
+#todo-panel .todo-date-meta { margin-top: 1px; font-size: 11px; line-height: 16px; }
+#todo-panel .todo-delete-button { width: 24px; height: 24px; margin: -2px 0; font-size: 17px; }
+#todo-panel .todo-today-add { width: 24px; height: 24px; font-size: 20px; border-radius: 5px !important; }
+#todo-panel .todo-today-form { padding-top: 5px; gap: 4px; }
+#todo-panel .todo-today-form input { padding: 4px 6px; }
+#todo-panel .todo-today-form button { padding: 4px 6px; }
+
+/* Text colour for solid accent fills (the selected tree row, and any other
+   surface painted in --accent). The reference screenshot uses white on its
+   green, but that green has a luminance of 0.55 — white on it measures only
+   1.75:1, so the reference relies on the saturated block to carry the row, not
+   on the text. This app's accents are darker (0.24-0.35 for the light themes),
+   where white lands at 1.7-3.6:1 and reads as washed out.
+   So the ink is picked per theme from the accent's own luminance instead of
+   being fixed: white where the accent is dark enough to carry it, a near-black
+   where the accent is bright. Every theme lands at 5:1 or better. */
+:root {
+    --selection-text: #ffffff;
+}
+:root[data-theme="dark-ocean"],
+:root[data-theme="dark-graphite"],
+:root[data-theme="dark-amber"],
+:root[data-theme="dark-terracotta"],
+:root[data-theme="dark-forest"],
+:root[data-theme="dark-pure-black"],
+:root[data-theme="light-luoxiaohei"],
+:root[data-theme="light-snow"],
+:root[data-theme="light-mist"],
+:root[data-theme="light-apricot"],
+:root[data-theme="light-garden"],
+{
+    --selection-text: #141414;
+}
+
+/* Keep the legacy compact macOS tabs outside the Chrome-shaped theme overrides.
+   Every light theme follows the shared light structure: neutral surfaces,
+   an outlined active tab and a pale selected row. Only the accent is swapped;
+   accent-strong and low-saturation mixes keep sage/gold/amber readable without
+   turning the chrome into several competing colour blocks. */
+:root[data-theme^="light-"] body.is-linux #editor-shell > .tab-strip::after {
+    background: var(--light-floor);
+}
+/* The outlined shoulder reaches 10.5px outside the tab, so the strip needs a
+   little more right padding than the generic 10px or the curve gets clipped. */
+:root[data-theme^="light-"] body.is-linux #editor-shell > .tab-strip .editor-tabs {
+    padding: 0 12px 0 12px;
+}
+:root[data-theme^="light-"] body.is-linux #editor-shell > .tab-strip .editor-tab.active,
+:root[data-theme^="light-"] body.is-linux #editor-shell > .tab-strip .editor-tab.active:hover {
+    background: var(--light-surface);
+    border: 1.5px solid var(--light-accent);
+    border-bottom: 0;
+    border-radius: 9px 9px 0 0;
+    box-shadow: none;
+}
+:root[data-theme^="light-"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active,
+:root[data-theme^="light-"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active:hover {
+    background: var(--light-surface);
+    border: 1.5px solid var(--light-accent);
+    border-bottom-color: var(--light-surface);
+    border-radius: 9px 9px 0 0;
+    box-shadow: none;
+}
+/* Two stacked clipped arcs: the outer one is the theme accent, the inset one
+   is the editor surface, so the outline curves outward into the page. */
+:root[data-theme^="light-"] body.is-linux #editor-shell > .tab-strip .editor-tab.active .editor-tab-curve,
+:root[data-theme^="light-"] :where(body:not(.is-macos)) .editor-tab.active .editor-tab-curve {
+    display: block; position: absolute; bottom: 0; opacity: 1;
+    width: 10.5px; height: 12.5px; background: var(--light-accent);
+    box-shadow: none; border: 0; border-radius: 0; pointer-events: none;
+    clip-path: path("M 10.5 0 A 10.5 12.5 0 0 1 0 12.5 L 10.5 12.5 Z");
+}
+:root[data-theme^="light-"] body.is-linux #editor-shell > .tab-strip .editor-tab.active .editor-tab-curve::after,
+:root[data-theme^="light-"] :where(body:not(.is-macos)) .editor-tab.active .editor-tab-curve::after {
+    content: ""; position: absolute; right: -1.5px; bottom: 0;
+    width: 9px; height: 11px; background: var(--light-surface);
+    clip-path: path("M 9 0 A 9 11 0 0 1 0 11 L 9 11 Z");
+}
+:root[data-theme^="light-"] body.is-linux #editor-shell > .tab-strip .editor-tab-curve-left,
+:root[data-theme^="light-"] :where(body:not(.is-macos)) .editor-tab-curve-left { left: -10.5px; }
+:root[data-theme^="light-"] body.is-linux #editor-shell > .tab-strip .editor-tab-curve-right,
+:root[data-theme^="light-"] :where(body:not(.is-macos)) .editor-tab-curve-right { right: -10.5px; transform: scaleX(-1); }
+/* White masks cover the last 14px of the straight side border where the arc
+   leaves it, so the outline turns cleanly instead of ending in a stub. */
+:root[data-theme^="light-"] body.is-linux #editor-shell > .tab-strip .editor-tab.active::before,
+:root[data-theme^="light-"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active::before {
+    content: ""; display: block; position: absolute; left: 0; bottom: 0;
+    width: 1.5px; height: 14px; background: var(--light-surface);
+    z-index: 31; pointer-events: none;
+}
+:root[data-theme^="light-"] body.is-linux #editor-shell > .tab-strip .editor-tab.active::after,
+:root[data-theme^="light-"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active::after {
+    content: ""; display: block; position: absolute; right: 0; bottom: 0;
+    width: 1.5px; height: 14px; background: var(--light-surface);
+    z-index: 31; pointer-events: none;
+}
+:root[data-theme^="light-"] body:where(:not(.is-macos)) .tab-strip .editor-tab.active .editor-tab-icon,
+:root[data-theme^="light-"] body:where(:not(.is-macos)) .tab-strip .editor-tab.active .editor-tab-close {
+    color: var(--light-accent);
+}
+
+/* Selected rows use a pale tint with a 3px accent bar and dark label; the
+   same structure applies to every light theme with its own low-saturation
+   tint and readable accent-strong bar. */
+:root[data-theme^="light-"] :is(.workspace-node-row.active, .attachment-item.is-selected, .attachment-referenced-item.is-selected, .attachment-child.is-selected, .pomodoro-task-item.is-selected) {
+    background: var(--light-accent-soft);
+    color: var(--text);
+    border-color: transparent;
+    box-shadow: inset 3px 0 0 var(--light-accent);
+}
+:root[data-theme^="light-"] body #sidebar .workspace-node-row.active {
+    background: var(--light-accent-soft);
+    color: var(--text);
+    box-shadow: inset 3px 0 0 var(--light-accent);
+}
+:root[data-theme^="light-"] body #sidebar .workspace-node-row.active:hover {
+    background: var(--light-accent-hover);
+    color: var(--text);
+}
+:root[data-theme^="light-"] :is(.workspace-node-row.active, .attachment-item.is-selected, .attachment-referenced-item.is-selected, .attachment-child.is-selected, .pomodoro-task-item.is-selected) :is(i, svg, .workspace-node-icon, .attachment-item-name, .pomodoro-task-item-title) {
+    color: var(--light-accent);
+}
+:root[data-theme^="light-"] body #sidebar .workspace-node-row.active :is(.workspace-node-icon, .workspace-node-toggle) {
+    color: var(--light-accent);
+}
+:root[data-theme^="light-"] body #sidebar .workspace-node-row.active .workspace-node-label {
+    color: var(--text);
+}
+
+:root[data-theme^="light-"] :is(.tab-strip-action-button.active, .sidebar-search-action.active) {
+    color: var(--light-accent);
+    background: var(--light-accent-soft);
+    border-color: var(--light-accent-border);
+    box-shadow: none;
+}
+
+/* Every heading level gets the same restrained accent marker. */
+:root[data-theme^="light-"] :is(#preview-container, .kangaroo-prosemirror) :is(h1, h2, h3, h4, h5, h6)::before,
+:root[data-theme^="light-"] .kangaroo-prosemirror ul[data-type="taskList"] li[data-heading-level] > div > p::before {
+    color: var(--light-accent);
+    opacity: 1;
+}
+
+/* Pure black is the one dark theme whose shell is genuinely #000000. The
+   blue accent is carried by thin outlines, the 3px selection bar and heading
+   markers; large fills stay black, with low-opacity blue only for selection
+   backgrounds so text remains readable. */
+:root[data-theme="dark-pure-black"] {
+    --top-bg: #000000;
+    --top-header-bg: #000000;
+    --top-tabs-bg: #000000;
+    --top-active-bg: #000000;
+    --top-text: #f2f4f8;
+    --top-secondary: #a8b0bd;
+    --top-accent: #4d9dff;
+    --top-hover: rgba(77, 157, 255, 0.14);
+    --top-border: rgba(255, 255, 255, 0.10);
+    --sidebar-bg-start: #000000;
+    --sidebar-bg-end: #000000;
+    --tab-strip-bg-start: #000000;
+    --tab-strip-bg-end: #000000;
+    --editor-bg-start: #000000;
+    --editor-bg-end: #000000;
+    --pb-accent: #4d9dff;
+    --pb-surface: #000000;
+    --pb-soft: rgba(77, 157, 255, 0.16);
+    --pb-hover: rgba(77, 157, 255, 0.24);
+    --pb-border: rgba(77, 157, 255, 0.42);
+    --interactive-hover: rgba(77, 157, 255, 0.10);
+    --menu-hover: var(--interactive-hover);
+    --list-selected-bg: var(--pb-soft);
+    --list-selected-indicator: var(--pb-accent);
+    --button-selected-bg: var(--pb-soft);
+    --button-selected-text: var(--text);
+}
+:root[data-theme="dark-pure-black"] ::selection {
+    background: #1e4270;
+    color: var(--text);
+}
+:root[data-theme="dark-pure-black"] :is(button, input, select):focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: -2px;
+}
+/* Give detached selection rows a complete outline in the pure black theme. */
+:root[data-theme="dark-pure-black"] body:not(.is-macos) {
+    --active-tab-fill: var(--pb-surface);
+    --active-tab-shadow: inset 0 0 0 1px var(--pb-accent);
+    --active-tree-icon: var(--pb-accent);
+    --active-tree-shadow: var(--active-tab-shadow);
+}
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tabs {
+    padding: 0 12px 0 12px;
+}
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tab.active,
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tab.active:hover,
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active,
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active:hover {
+    background: var(--active-tab-fill);
+    border: 1.5px solid var(--pb-accent);
+    border-bottom: 0;
+    border-radius: 9px 9px 0 0;
+    box-shadow: none;
+    color: var(--top-text);
+}
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active {
+    border-bottom-color: var(--pb-surface);
+}
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tab.active .editor-tab-curve,
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) .editor-tab.active .editor-tab-curve {
+    display: block; position: absolute; bottom: 0; opacity: 1;
+    width: 10.5px; height: 12.5px; background: var(--pb-accent);
+    box-shadow: none; border: 0; border-radius: 0; pointer-events: none;
+    clip-path: path("M 10.5 0 A 10.5 12.5 0 0 1 0 12.5 L 10.5 12.5 Z");
+}
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tab.active .editor-tab-curve::after,
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) .editor-tab.active .editor-tab-curve::after {
+    content: ""; position: absolute; right: -1.5px; bottom: 0;
+    width: 9px; height: 11px; background: var(--pb-surface);
+    clip-path: path("M 9 0 A 9 11 0 0 1 0 11 L 9 11 Z");
+}
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tab-curve-left,
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) .editor-tab-curve-left { left: -10.5px; }
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tab-curve-right,
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) .editor-tab-curve-right { right: -10.5px; transform: scaleX(-1); }
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tab.active::before,
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active::before,
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tab.active::after,
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active::after {
+    content: ""; display: block; position: absolute; bottom: 0;
+    width: 1.5px; height: 14px; background: var(--pb-surface);
+    z-index: 31; pointer-events: none;
+}
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tab.active::before,
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active::before { left: 0; }
+:root[data-theme="dark-pure-black"] body.is-linux #editor-shell > .tab-strip .editor-tab.active::after,
+:root[data-theme="dark-pure-black"] :where(body:not(.is-macos)) #editor-tabs .editor-tab.active::after { right: 0; }
+:root[data-theme="dark-pure-black"] body:where(:not(.is-macos)) .tab-strip .editor-tab.active .editor-tab-icon,
+:root[data-theme="dark-pure-black"] body:where(:not(.is-macos)) .tab-strip .editor-tab.active .editor-tab-close {
+    color: var(--pb-accent);
+}
+:root[data-theme="dark-pure-black"] :is(.attachment-item.is-selected, .attachment-referenced-item.is-selected, .attachment-child.is-selected, .pomodoro-task-item.is-selected) {
+    background: var(--pb-soft);
+    color: var(--text);
+    border-color: transparent;
+    box-shadow: inset 3px 0 0 var(--pb-accent);
+}
+:root[data-theme="dark-pure-black"] :is(.attachment-item.is-selected, .attachment-referenced-item.is-selected, .attachment-child.is-selected, .pomodoro-task-item.is-selected) :is(i, svg, .workspace-node-icon, .attachment-item-name, .pomodoro-task-item-title) {
+    color: var(--pb-accent);
+}
+:root[data-theme="dark-pure-black"] :is(.tab-strip-action-button.active, .sidebar-search-action.active) {
+    color: var(--pb-accent);
+    background: var(--pb-soft);
+    border-color: var(--pb-border);
+    box-shadow: none;
+}
+:root[data-theme="dark-pure-black"] #todo-panel :is(.todo-view-controls, .todo-date-filters) button:hover {
+    background: var(--interactive-hover) !important;
+    color: var(--text) !important;
+}
+:root[data-theme="dark-pure-black"] #todo-panel :is(.todo-view-controls, .todo-date-filters) button.active {
+    background: var(--list-selected-bg) !important;
+    color: var(--text) !important;
+    box-shadow: inset 3px 0 0 var(--list-selected-indicator) !important;
+}
+:root[data-theme="dark-pure-black"] #todo-panel :is(.todo-view-controls, .todo-date-filters) button.active:hover {
+    background: var(--pb-hover) !important;
+}
+:root[data-theme="dark-pure-black"] #todo-panel .todo-date-filters button.active .todo-date-filter-count {
+    background: var(--pb-soft);
+    color: var(--accent-strong);
+}
+:root[data-theme="dark-pure-black"] #todo-panel .todo-item:is(:hover, :focus-within) {
+    background: var(--interactive-hover);
+}
+:root[data-theme="dark-pure-black"] :is(#calendar-todo-dialog .calendar-dialog-actions .calendar-primary, #todo-panel .todo-today-form button[type="submit"]) {
+    color: var(--accent-contrast) !important;
+}
+:root[data-theme="dark-pure-black"] #pomodoro-panel :is(.pomodoro-mode-tab.active, .pstats-period button.active) {
+    background: var(--list-selected-bg) !important;
+    color: var(--text) !important;
+    box-shadow: inset 0 0 0 1px var(--pb-border) !important;
+}
+:root[data-theme="dark-pure-black"] #pomodoro-panel :is(.pomodoro-reference-dial, .pomodoro-reference-readout):focus-visible {
+    outline-color: var(--accent-strong) !important;
+}
+:root[data-theme="dark-pure-black"] :is(#preview-container, .kangaroo-prosemirror) :is(h1, h2, h3, h4, h5, h6)::before,
+:root[data-theme="dark-pure-black"] .kangaroo-prosemirror ul[data-type="taskList"] li[data-heading-level] > div > p::before {
+    color: var(--pb-accent);
+    opacity: 1;
+}
+
+/* Dark tree selections use the same palette as the active tab. */
+:root[data-theme^="dark-"] body #sidebar .workspace-node-row.active,
+:root[data-theme^="dark-"] body #sidebar .workspace-node-row.active:hover {
+    background: var(--active-tab-fill);
+    color: var(--top-text);
+    box-shadow: var(--active-tree-shadow, var(--active-tab-shadow));
+}
+:root[data-theme^="dark-"] body #sidebar .workspace-node-row.active .workspace-node-label {
+    color: inherit;
+}
+:root[data-theme^="dark-"] body #sidebar .workspace-node-row.active :is(.workspace-node-icon, .workspace-node-toggle) {
+    color: var(--active-tree-icon, var(--top-text));
+}

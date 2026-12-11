@@ -1,0 +1,190 @@
+/* Inherit each theme's surfaces and accents, including warm and tinted themes. */
+:is(.editor-toolbar-wrap, .editor-toolbar-submenu) {
+    --tool-bg: var(--menu-bg);
+    --tool-border: var(--button-border);
+    --tool-icon: var(--text-soft);
+    --tool-hover: var(--panel-hover);
+    --tool-selected: color-mix(in srgb, var(--accent) 16%, transparent);
+    --tool-accent: var(--accent);
+    --tool-disabled: color-mix(in srgb, var(--text-muted) 65%, transparent);
+    --tool-text: var(--text);
+    --tool-shadow: var(--shadow-md);
+}
+:root .editor-toolbar-wrap {
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    border: 0;
+    box-shadow: inset 1px 0 var(--tool-border);
+    background: linear-gradient(180deg, var(--editor-bg-start), var(--editor-bg-end));
+    backdrop-filter: none;
+}
+:root #editor-toolbar {
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+    padding: 4px;
+    gap: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+:root #editor-toolbar .editor-toolbar-group {
+    flex: none;
+    width: 28px;
+    align-items: center;
+    gap: 1px;
+    margin: 0 0 4px;
+    padding: 0 0 4px;
+    position: relative;
+    border: 0;
+}
+#editor-toolbar .editor-toolbar-group::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 6px;
+    width: 16px;
+    border-bottom: 1px solid var(--tool-border);
+}
+#editor-toolbar .toolbar-group-label { display: none; }
+:root #editor-toolbar .editor-toolbar-group:last-child { margin-bottom: 0; padding-bottom: 0; }
+#editor-toolbar .editor-toolbar-group:last-child::after { display: none; }
+:root #editor-toolbar .editor-toolbar-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--tool-icon);
+    box-shadow: none;
+    transform: none;
+    text-decoration: none;
+    transition: background-color 100ms, color 100ms;
+}
+:root #editor-toolbar .editor-toolbar-button:hover:not(:disabled) { background: var(--tool-hover); }
+:root #editor-toolbar .editor-toolbar-button.active {
+    background: var(--tool-selected);
+    color: var(--tool-accent);
+}
+/* An open panel has an inset ring; this is independent of the document format. */
+:root #editor-toolbar .editor-toolbar-button[aria-expanded="true"] { box-shadow: inset 0 0 0 1px var(--tool-accent); }
+:root #editor-toolbar .editor-toolbar-button:disabled { color: var(--tool-disabled); opacity: 1; cursor: default; }
+:root :is(#editor-toolbar, .editor-toolbar-submenu) :is(button, input):focus-visible {
+    outline: 2px solid var(--tool-accent);
+    outline-offset: -2px;
+}
+:root #editor-toolbar .toolbar-glyph { width: 16px; height: 16px; line-height: 16px; font-size: 15px; position: relative; }
+.toolbar-glyph svg { width: 16px; height: 16px; display: block; }
+:root #editor-toolbar .toolbar-letter { font-family: Arial, sans-serif; font-weight: 600; }
+#editor-toolbar [data-tool="bold"] .toolbar-letter { font-weight: 800; }
+#editor-toolbar [data-tool="underline"] .toolbar-letter { text-decoration: underline; text-underline-offset: 2px; }
+#editor-toolbar [data-tool="strike"] .toolbar-letter { text-decoration: line-through; }
+:root #editor-toolbar .editor-toolbar-menu-trigger { flex-direction: row; gap: 2px; }
+:root #editor-toolbar .editor-toolbar-menu-caret { font-size: 8px; }
+:root #editor-toolbar .text-color-glyph { text-decoration: none; font-family: Arial, sans-serif; font-size: 16px; }
+#editor-toolbar :is([data-tool="text-color"], [data-tool="text-highlight"]) .toolbar-glyph::after {
+    content: ""; position: absolute; width: 14px; height: 2px; bottom: -3px; left: 1px; border-radius: 1px;
+    background: var(--current-text-color, currentColor);
+}
+#editor-toolbar [data-tool="text-highlight"] .toolbar-glyph::after { background: var(--current-highlight-color, transparent); box-shadow: inset 0 0 0 1px #8884; }
+:root .editor-toolbar-submenu {
+    box-sizing: border-box;
+    max-height: calc(100vh - 16px);
+    max-width: calc(100vw - 16px);
+    overflow-y: auto;
+    background: var(--tool-bg);
+    border: 1px solid var(--tool-border);
+    border-radius: 10px;
+    color: var(--tool-text);
+    box-shadow: var(--tool-shadow);
+    backdrop-filter: none;
+    font-size: 12px;
+}
+:root .editor-toolbar-submenu .editor-toolbar-submenu-button { color: var(--tool-text); height: 32px; flex: none; }
+:root .editor-toolbar-submenu .editor-toolbar-submenu-button:hover { background: var(--tool-hover); }
+:root .editor-toolbar-submenu .editor-toolbar-submenu-button.active { background: var(--tool-selected); border-color: transparent; color: var(--tool-accent); }
+#heading-toolbar-submenu { width: 178px; }
+#heading-toolbar-submenu [aria-checked="true"]::after { content: "✓"; float: right; }
+.editor-toolbar-submenu .toolbar-panel-title { padding: 5px 6px 9px; font-size: 12px; font-weight: 600; color: var(--tool-text); }
+#toolbar-link-panel { width: 244px; padding: 10px; }
+#toolbar-link-panel form, #toolbar-link-panel label { display: grid; gap: 6px; }
+#toolbar-link-panel form { gap: 10px; }
+#toolbar-link-panel input { box-sizing: border-box; width: 100%; height: 32px; border: 1px solid var(--tool-border); border-radius: 6px; background: var(--tool-bg); color: var(--tool-text); padding: 4px 8px; font: inherit; }
+#toolbar-link-panel button[type="submit"] { background: var(--tool-selected); color: var(--tool-accent); text-align: center; }
+
+/* Shared navigation controls use the same target size on each platform. */
+:root body :is(#sidebar, #right-sidebar) .sidebar-rail-button {
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 5px !important;
+    background: transparent !important;
+    color: var(--text-soft) !important;
+    box-shadow: none !important;
+    transform: none;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+:root body :is(#sidebar, #right-sidebar) .sidebar-rail-button i {
+    font-size: 14px;
+    color: inherit;
+}
+:root body :is(#sidebar, #right-sidebar) .sidebar-rail-button:hover {
+    background: color-mix(in srgb, var(--accent) 10%, transparent) !important;
+    color: var(--text) !important;
+}
+:root body :is(#sidebar, #right-sidebar) .sidebar-rail-button.active {
+    background: color-mix(in srgb, var(--accent) 16%, transparent) !important;
+    color: var(--accent) !important;
+}
+:root body :is(#sidebar, #right-sidebar) .sidebar-rail-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+:root body :is(.sidebar-nav-rail, .right-sidebar-nav-rail) {
+    padding: 4px 0 8px;
+    border-top: 0;
+    min-height: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--sidebar-bg-start);
+}
+:root body :is(.sidebar-nav-primary, .sidebar-nav-utility) {
+    gap: 2px;
+}
+:root body .sidebar-nav-primary {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 0;
+}
+:root body.is-macos .editor-toolbar-wrap {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 36px;
+    min-width: 36px;
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--editor-bg-start) 94%, var(--sidebar-bg-start));
+    box-shadow: inset 1px 0 color-mix(in srgb, var(--button-border) 55%, transparent);
+}
+:root body.is-macos #editor-toolbar .editor-toolbar-button {
+    border-radius: 5px;
+}
+:root body.is-macos #editor-toolbar .editor-toolbar-group::after {
+    left: 6px;
+    width: 16px;
+    border-color: color-mix(in srgb, var(--button-border) 65%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+    :root body :is(#sidebar, #right-sidebar) .sidebar-rail-button { transition: none; }
+}

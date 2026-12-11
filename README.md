@@ -1,0 +1,84 @@
+# Kangaroo
+
+Kangaroo is a local-first Markdown editor for writing, note-taking, attachments, and workspace-based organization.  
+Kangaroo 是一款本地优先的 Markdown 编辑器，适合写作、笔记、附件管理和基于工作空间的文档组织。
+
+![image-20260515134502242](./README.assets/image-20260515134502242.png)
+
+Why to choose Kangaroo?
+为什么选择Kangaroo?
+
+如果你还在纠结markdown的附件管理问题，请选择Kangaroo, 有了Kangaroo你无需操心图片存在哪，文件存在哪，你只需要拖拽，粘贴或删除，Kangaroo会帮你自动管理图片或其他任意附件
+
+## Data model / 数据模型
+
+Each `.kangaroo` bundle owns its document metadata, Tiptap JSON, Markdown projection, and attachments. The workspace SQLite database is a local, rebuildable search and todo index.
+
+每个 `.kangaroo` Bundle 自包含文档元数据、Tiptap JSON、Markdown 投影和附件；工作区 SQLite 仅作为本地可重建的搜索与待办索引。
+
+在 Ubuntu 的“文件”应用中，右键点击 `.kangaroo` 文档文件夹，选择“用 Kangaroo 打开”。安装或升级后如未出现菜单，请退出并重新打开“文件”应用（或注销后重新登录）。
+
+See [docs/data-model.md](./docs/data-model.md) for the commit, migration, and recovery rules.
+
+## Search / 搜索
+
+Workspace search uses the rebuildable SQLite index and supports Chinese text, full
+pinyin, pinyin initials, mixed Chinese/pinyin queries, and limited typo tolerance.
+The active document is searched from its live editor state, so unsaved edits are
+included immediately.
+
+工作区搜索使用可重建的 SQLite 索引，支持中文、全拼、拼音首字母、中英/拼音混输及有限的拼写容错；当前文档则直接搜索编辑器实时状态，因此未保存的修改也能立即被检索。
+
+See [docs/search.md](./docs/search.md) for indexing, ranking, and fallback details.
+
+## 日历与待办
+
+打开工作空间后，点击左侧搜索按钮下方的日历按钮，进入日、周、月视图；右侧自动打开待办侧边栏，默认按日期显示今天的工作空间待办。按文档查看时显示当前文档的待办；按日期查看时显示整个工作空间的待办，并可点击“未完成、今天、逾期、未来 7 天、更晚、未安排、已完成”筛选。退出日历后恢复原来的待办视图。把右侧待办拖到全天区域或时间网格即可安排，拖动色块移动时间，拖动边缘调整起止日期或时间。点击色块可编辑日期、截止日期、颜色和提醒，或完成待办、打开原文、移除安排。工具栏可撤销最近一次安排。
+
+“今天”同时显示当日未完成和已完成的待办，已完成的任务也会保留在“已完成”分类中。拖入或新建日历待办时会随机分配颜色，之后可在待办安排中手动调整。
+
+日历待办单击不会打开设置，双击或右键可打开安排卡片。卡片中的“删除待办”和待办栏条目右侧的删除按钮会删除原文中的待办及其子待办；“移除安排”只清除日历时间，保留原待办。
+
+在日历中点击“＋”、双击空白日期或拖选时间段可以新建待办。新建待办默认保存在开始日期对应的 `Dairy` 日记中；改变开始日期时，待办随之移动到新日记，子待办一并保留。已有普通笔记中的待办在日历上安排后仍留在原笔记。日程保存在富文档中，不显示在正文的 Markdown 投影里。
+
+提醒中心支持查看、稍后十分钟提醒和关闭提醒。全天任务以开始日 09:00 计算提醒；启动后会检查错过的提醒。打开日历工具栏的“后台”后，关闭窗口会让应用留在系统托盘，托盘菜单可重新打开或完全退出；应用完全退出或电脑关闭期间不会弹出通知，重新启动后会检查错过的提醒。
+
+## Tables / 表格
+
+工具栏中的表格按钮支持网格选择（最多 8 × 8）或自定义大小（最多 100 行、30 列，行数包含表头）。插入后，第一行作为表头；在单元格内点击表格按钮或右键，可以增删行列、设置当前列的对齐方式或删除整张表格，每次菜单操作都可独立撤销。
+
+`Tab` / `Shift + Tab` 切换单元格，最后一格按 `Tab` 自动新增一行，`Enter` 在单元格内换行。宽表支持独立横向滚动。表格随文档自动保存，同时生成 Markdown 表格；单元格换行使用 `<br>`，竖线会转义。可直接粘贴完整的 Markdown 表格；普通文本继续按纯文本粘贴。
+
+拖动列之间的分隔线可调整相邻两列，整张表格的宽度保持不变；拖动最右侧边框可按比例调整整表宽度，两者使用相同的边框高亮和左右拖动光标，每列最小 60 px。拖动时显示尺寸，按 `Esc` 取消，松开后可一步撤销。行高随内容自动增长。
+
+在表格菜单的“尺寸与布局”中，可精确输入当前列宽、平均分配列宽、适应正文宽度或恢复默认布局。手动调整后使用固定宽度；“适应正文宽度”保留列宽比例并随窗口变化，“恢复默认布局”恢复自动等宽。尺寸保存在 `.kangaroo` 的 `document.json` 中，预览和 HTML 导出保留尺寸；单独的 Markdown 文件仅保留内容和对齐方式。
+
+Run `npm run test:table-ui` for the Electron table interaction checks, including both editor implementations and the full application toolbar, undo/redo, preview and live search.
+
+## TextBundle 导入
+
+打开外部 `.textbundle` 时，Kangaroo 会在同一目录创建独立的 `.kangaroo` 文档，复制并校验资源，转换图片、附件及正文引用，然后打开新文档。原 TextBundle 保持不变。再次打开相同来源时复用已导入的文档；如果来源内容发生变化，可选择打开已有文档或重新导入。原目录无法写入时可以选择其他保存位置。源文件包含符号链接或文档引用的资源缺失时，导入会停止并提示，避免生成不完整文档。
+
+## 文字颜色
+
+使用工具栏的 A 图标给选中文字设置颜色，或使用荧光笔图标添加高亮；也可在光标处选择后继续输入。菜单中可以分别恢复默认文字颜色或清除高亮。待办侧边栏按文字片段同步颜色和高亮，包括工作空间中未打开的文档。格式存储在富文档中，Markdown 投影使用 HTML 标记表达，其他 Markdown 软件的显示取决于其 HTML 支持情况。
+
+## PDF 导出
+
+通过“文件 → 导出 → 导出为 PDF”或标签页右键菜单导出当前文档。PDF 使用 A4 分页，包含正文、表格、图片和公式；附件以文字提示显示，不会嵌入 PDF。导出使用当前编辑内容，无需先保存文档。
+
+## 编辑工具栏
+
+编辑区右侧工具栏按历史、段落、样式、插入分组，行内公式、行间公式、代码块和日期也直接显示在工具栏中。段落格式图标打开正文和 H1–H6 菜单，当前格式显示在悬停提示及菜单选中项中；颜色和高亮按钮显示当前颜色。链接按钮支持选中文字后创建链接，也支持在光标处插入。
+
+工具栏可以用 Tab、上下方向键、Home/End 访问；弹层支持方向键、Esc 和点击外部关闭。键盘取消返回触发按钮，鼠标取消返回原编辑选区。小窗口下工具栏可以滚动，弹层会避让窗口边界。工具栏与弹层沿用当前主题的背景、图标和强调色。
+
+运行 `npm run test:toolbar-ui` 检查选区、格式与状态同步、插入、撤销重做、输入法组合输入、弹层、深浅主题及缩放，并输出实际界面截图。
+
+## 附件副本
+
+编辑区卡片和附件侧边栏的“创建副本”都将文件保存到当前文档的 `attachments` 目录，并自动避开重名。编辑区会在原卡片后插入新卡片；侧边栏只创建文件，副本显示在未引用附件区域。文件复制及正文引用可以一起撤销、重做。
+
+复制失败时会清理不完整的副本，保留复制期间输入的文字。复制中的重复操作会被阻止；包含符号链接的文件夹会明确报错，避免产生缺少内容的副本。
+
+运行 `npm run test:attachment-duplicate-ui` 验证两个入口、并发重名、失败回滚、中文文件名、文件夹、普通附件/PDF/视频卡片、撤销重做及文档切换保护。
