@@ -17,6 +17,16 @@ for (const button of document.querySelectorAll('[data-detail]')) {
     document.querySelector('#detail').textContent = button.dataset.detail;
   });
 }
+const demoSteps = [...document.querySelectorAll('.demo-steps button')];
+for (const button of demoSteps) {
+  button.addEventListener('click', () => {
+    activate(button);
+    for (const step of demoSteps) {
+      const frame = document.getElementById(step.getAttribute('aria-controls'));
+      frame.hidden = step !== button;
+    }
+  });
+}
 function openScreenshot(source, description) {
   const image = gallery.querySelector('img');
   image.src = source;
