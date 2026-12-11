@@ -9,7 +9,7 @@ permissions:
 
 concurrency:
   group: kangaroo-desktop-release
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   build:
@@ -58,9 +58,6 @@ jobs:
           JS
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-      - name: Run regression tests
-        if: matrix.os == 'linux' && matrix.arch == 'x64'
-        run: npm test
       - name: Prepare native files
         run: |
           if [[ "$PLATFORM" == mac ]]; then
@@ -83,6 +80,14 @@ jobs:
             grep -Ei 'error|failed|fatal|cannot|not found|⨯' build-output.log | tail -12 | cut -c1-320 | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           fi
+      - name: Run regression tests with Electron native dependencies
+        if: matrix.os == 'linux' && matrix.arch == 'x64'
+        run: |
+          if ! timeout 180s npm test > regression.log 2>&1; then
+            tail -18 regression.log | cut -c1-250 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
+          cat regression.log
       - name: Verify packaged app and collect installers
         run: |
           version=$(node -p 'require("./package.json").version')
