@@ -1,14 +1,33 @@
 # Kangaroo
 
-Kangaroo is a local-first Markdown editor for writing, note-taking, attachments, and workspace-based organization.  
-Kangaroo 是一款本地优先的 Markdown 编辑器，适合写作、笔记、附件管理和基于工作空间的文档组织。
+**笔记和文件，放在一起。** [浏览官网](https://jowisdom.github.io/Kangaroo/) · [从源码运行](#quick-start) · [反馈问题](https://github.com/Jowisdom/Kangaroo/issues)
 
-![image-20260515134502242](./README.assets/image-20260515134502242.png)
+Kangaroo 是一款本地优先的 Markdown 笔记软件，支持 macOS、Windows 和 Linux。打开电脑里的文件夹，就能沿用熟悉的目录整理笔记。
 
-Why to choose Kangaroo?
-为什么选择Kangaroo?
+写一份露营计划，拖入湖畔的图片和装备清单。正文、图片、表格都保存在同一个 `.kangaroo` 文档包里。换电脑、做备份或把计划分享给朋友时，带走这个包就够了。普通外部链接仍指向原文件。
 
-如果你还在纠结markdown的附件管理问题，请选择Kangaroo, 有了Kangaroo你无需操心图片存在哪，文件存在哪，你只需要拖拽，粘贴或删除，Kangaroo会帮你自动管理图片或其他任意附件
+![Kangaroo 浅色界面，示例笔记中包含图片、待办和表格附件](./website/light.png)
+
+- **写作与阅读**　所见即所得的 Markdown 编辑，支持表格、公式、代码块、图片、PDF 预览和 PDF 导出。
+- **搜索与回顾**　用中文、拼音和首字母查找笔记标题、正文、待办和附件名。
+- **计划与执行**　把笔记里的待办安排进日历，随时回到原文查看相关资料。
+- **本地存储**　每篇笔记都有可读的 `text.md`，导入的文件保存在同一文档包的 `attachments/` 下。
+
+Kangaroo is a local-first Markdown notebook for macOS, Windows and Linux. Open a folder as your workspace. Each note keeps its text, rich document structure and imported files together in a portable `.kangaroo` bundle.
+
+## Quick start
+
+当前源码版本为 **2.0.163**。安装 Node.js 和 npm 后，在项目根目录运行以下命令。使用源码 ZIP 时，先解压再进入目录，跳过前两行。
+
+```sh
+git clone https://github.com/Jowisdom/Kangaroo.git
+cd Kangaroo
+npm ci
+npx electron-builder install-app-deps
+npm start
+```
+
+运行 `npm test` 检查项目。打包命令为 `npm run dist:mac`、`npm run dist:win` 或 `npm run dist:linux`，产物保存在 `dist/`。可在 [历史发布页](https://github.com/Jowisdom/Kangaroo/releases) 核对安装包的版本。
 
 ## Data model / 数据模型
 

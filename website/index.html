@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kangaroo · 笔记和文件，放在一起</title>
+<meta name="description" content="Kangaroo 是一款本地优先的跨平台 Markdown 笔记软件。直接用文件夹整理笔记，拖入的图片、PDF 和其他附件跟着笔记一起移动、备份和分享。">
+<meta name="theme-color" content="#fbfaf4"><meta property="og:title" content="Kangaroo · 笔记和文件，放在一起"><meta property="og:description" content="打开一个本地文件夹就可以开始写。每篇笔记和它的附件，装在同一个文档包里。"><meta property="og:image" content="https://jowisdom.github.io/Kangaroo/light.png">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.63 22.41c.58.11.79-.25.79-.56v-2.16c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.05a4.49 4.49 0 0 1 1.19 3.1c0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.18c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 7V5a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 9h20"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+</defs></svg>
+<header id="top"><nav class="wrap" aria-label="主导航">
+<a class="brand" href="#top"><img src="icon.png" width="37" height="37" alt="">Kangaroo</a>
+<div class="links"><a href="#together">文件与笔记</a><a href="#features">功能特色</a><a href="#faq">常见问题</a></div>
+<a class="git" href="https://github.com/Jowisdom/Kangaroo"><svg><use href="#github"/></svg>GitHub <span>↗</span></a>
+</nav></header>
+<main>
+<section class="hero">
+<div class="scenery" aria-hidden="true"></div>
+<div class="intro">
+<h1>笔记和文件，<em>放在一起<svg viewBox="0 0 330 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q136-6 326 11Q162 6 5 18Z" fill="#e8a64d"/></svg></em></h1>
+<p>打开一个本地文件夹，开始写 Markdown 笔记。<br>把图片、PDF 和表格拖进正文，整篇笔记连同附件一起带走。</p>
+<div class="actions"><a class="primary" href="#get"><svg><use href="#down"/></svg>获取 Kangaroo</a><a href="#together" class="more">看看文件存在哪<svg><use href="#arrow"/></svg></a></div>
+</div>
+<figure>
+<button class="frame" id="zoomBtn" aria-label="放大查看 Kangaroo 实际界面"><i aria-hidden="true"></i><img src="light.png" id="preview" width="2320" height="1240" alt="Kangaroo 实际界面，左侧是本地文件夹，右侧的湖边露营计划包含风景插图、待办和装备清单表格。" fetchpriority="high"><span><svg><use href="#zoom"/></svg></span></button>
+<figcaption><div class="switch" aria-label="切换界面截图"><button data-img="light" aria-pressed="true">浅色</button><button data-img="dark" aria-pressed="false">深色</button></div><span>实际界面 · 示例笔记</span></figcaption>
+</figure>
+</section>
+<section class="wrap story" id="together">
+<div class="storycopy"><div class="tag">本地文件夹就是工作区</div><h2>一篇笔记，<br>一个完整的文件包。</h2>
+<p>为一次露营写下行程，把风景图和装备清单拖进去。Kangaroo 会把它们收在同一个 <code>.kangaroo</code> 文档包里。</p>
+<p>要换电脑，或把计划发给同行的朋友？复制整个文档包就好，图片和导入的附件都会跟着走。</p></div>
+<div class="explorer">
+<div class="crumb"><svg><use href="#folder"/></svg>我的笔记 <b>›</b> 旅行手记</div>
+<div class="pack"><img src="icon.png" width="27" height="27" alt="">湖边露营计划.kangaroo</div>
+<div class="tree" aria-label="选择文件查看用途">
+<button data-detail="正文的 Markdown 副本，可以用普通文本编辑器阅读。请在 Kangaroo 中编辑原笔记。" aria-pressed="false"><svg><use href="#file"/></svg>text.md <small>正文</small></button>
+<button data-detail="这里存放笔记的富文本结构，包括表格布局、文字样式和任务信息。" aria-pressed="false"><svg><use href="#file"/></svg>document.json <small>文档结构</small></button>
+<button data-detail="记录文档标识和元数据，帮助 Kangaroo 检查文档是否完整。" aria-pressed="false"><svg><use href="#file"/></svg>manifest.json <small>文档信息</small></button>
+<button data-detail="导入的图片和表格保存在这个文件夹里，移动整个文档包就能带上它们。" aria-pressed="true"><svg><use href="#folder"/></svg>attachments/ <small>本地附件</small></button>
+<div class="children">湖畔.svg　 ·　 露营装备清单.xlsx</div>
+</div>
+<p id="detail" aria-live="polite">导入的图片和表格保存在这个文件夹里，移动整个文档包就能带上它们。</p>
+</div>
+</section>
+<section id="features" class="wrap features">
+<h2>从写下想法，到找到资料</h2>
+<div class="grid">
+<article><svg><use href="#file"/></svg><h3>边写边排版</h3><p>用 Markdown 语法写作，直接看到标题、表格和公式的排版效果。整理好内容，还可以导出 PDF。</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M20 11 11 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"/></svg><h3>把附件放回上下文</h3><p>会议纪要旁边就是演示文稿。拖入文件生成附件卡片，图片和 PDF 可以在正文中直接预览。</p></article>
+<article><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg><h3>想起几个字就能搜</h3><p>用中文、拼音或首字母查找标题、正文、待办和附件名。输入「lyzb」，也能找到「露营装备」。</p></article>
+<article><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="16" rx="3"/><path d="M7 3v4m10-4v4M2 10h20M8 15l3 3 5-5"/></svg><h3>把待办排进日历</h3><p>在笔记里勾选任务，给它安排日期。日历汇总不同文档里的待办，打开任务就能回到原文。</p></article>
+</div>
+</section>
+<section class="wrap faq" id="faq"><h2>常见问题</h2><div>
+<details open><summary>以后不用 Kangaroo，还能读笔记吗？</summary><p>可以。打开文档包里的 <code>text.md</code> 就能阅读 Markdown 正文，附件在 <code>attachments</code> 目录中。要保留完整的富文本格式和任务信息，请一起保存整个文档包。</p></details>
+<details><summary>如何备份，或迁移到另一台电脑？</summary><p>保存笔记后，复制整份 <code>.kangaroo</code> 文档包，也可以备份整个工作区文件夹。导入的附件会随文档一起移动，指向外部文件的普通链接仍需要原文件。</p></details>
+<details><summary>已有的 Markdown 或 TextBundle 怎么办？</summary><p>可以直接打开 Markdown 文件。导入 TextBundle 时，Kangaroo 会另建文档包，复制图片与附件并转换引用，原始文档仍会保留。</p></details>
+<details><summary>需要注册账号或一直联网吗？</summary><p>本地写作和搜索都不需要账号，也可以离线使用。工作区的搜索和待办索引可以重新生成，原始内容保存在你的文档包里。</p></details>
+</div></section>
+<section id="get"><img src="icon.png" width="64" height="64" loading="lazy" alt=""><h2>从一个文件夹开始</h2><p>适用于 macOS、Windows 和 Linux · MIT 开源</p>
+<div class="actions"><a class="primary" href="https://github.com/Jowisdom/Kangaroo/archive/refs/heads/main.zip"><svg><use href="#down"/></svg>下载源码 ZIP</a><a class="more" href="https://github.com/Jowisdom/Kangaroo/releases">查看历史安装包 <svg><use href="#arrow"/></svg></a></div>
+<p class="fine">当前展示的是 2.0.163，历史安装包的功能可能有所不同。<a href="https://github.com/Jowisdom/Kangaroo#quick-start">从源码运行 ↗</a></p>
+</section>
+</main>
+<footer class="wrap"><a href="#top" class="brand"><img src="icon.png" width="28" height="28" alt="">Kangaroo</a><a href="https://github.com/Jowisdom/Kangaroo/issues">反馈问题 ↗</a><a href="https://github.com/Jowisdom/Kangaroo/blob/main/LICENSE">MIT License</a></footer>
+<dialog id="gallery" aria-label="软件界面大图"><button aria-label="关闭大图">×</button><img alt="Kangaroo 旅行笔记示例大图"></dialog>
+<script src="site.js"></script>
+</body></html>
