@@ -74,7 +74,7 @@ jobs:
             const source = fs.readFileSync(file, 'utf8');
             const local = require('node:path').resolve('dist/win-arm64-unpacked');
             fs.writeFileSync(file, source.replace(/"[^"]*?\/dist\/win-arm64-unpacked\//g, () => '"' + local + '\\'));
-            JS
+          JS
           fi
       - name: Build installers
         run: |
