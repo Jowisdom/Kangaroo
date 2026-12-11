@@ -17,8 +17,24 @@ for (const button of document.querySelectorAll('[data-detail]')) {
     document.querySelector('#detail').textContent = button.dataset.detail;
   });
 }
-document.querySelector('#zoomBtn').addEventListener('click', () => {
-  gallery.querySelector('img').src = preview.src;
+function openScreenshot(source, description) {
+  const image = gallery.querySelector('img');
+  image.src = source;
+  image.alt = description;
   gallery.showModal();
+}
+
+document.querySelector('#zoomBtn').addEventListener('click', () => {
+  openScreenshot(preview.src, preview.alt);
 });
-gallery.addEventListener('click', () => gallery.close());
+for (const link of document.querySelectorAll('.feature-shot')) {
+  link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openScreenshot(link.href, link.querySelector('img').alt);
+  });
+}
+gallery.querySelector('button').addEventListener('click', () => gallery.close());
+gallery.addEventListener('click', event => {
+  if (event.target === gallery) gallery.close();
+});

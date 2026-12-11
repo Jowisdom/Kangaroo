@@ -51,13 +51,53 @@
 <p id="detail" aria-live="polite">导入的图片和表格保存在这个文件夹里，移动整个文档包就能带上它们。</p>
 </div>
 </section>
-<section id="features" class="wrap features">
-<h2>从写下想法，到找到资料</h2>
-<div class="grid">
-<article><svg><use href="#file"/></svg><h3>边写边排版</h3><p>用 Markdown 语法写作，直接看到标题、表格和公式的排版效果。整理好内容，还可以导出 PDF。</p></article>
-<article><svg viewBox="0 0 24 24"><path d="M20 11 11 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"/></svg><h3>把附件放回上下文</h3><p>会议纪要旁边就是演示文稿。拖入文件生成附件卡片，图片和 PDF 可以在正文中直接预览。</p></article>
-<article><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg><h3>想起几个字就能搜</h3><p>用中文、拼音或首字母查找标题、正文、待办和附件名。输入「lyzb」，也能找到「露营装备」。</p></article>
-<article><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="16" rx="3"/><path d="M7 3v4m10-4v4M2 10h20M8 15l3 3 5-5"/></svg><h3>把待办排进日历</h3><p>在笔记里勾选任务，给它安排日期。日历汇总不同文档里的待办，打开任务就能回到原文。</p></article>
+<section id="features" class="wrap features" aria-labelledby="features-title">
+<h2 id="features-title">功能特色</h2>
+<div class="feature-grid">
+<article class="feature-card">
+<div class="feature-copy">
+<h3>待办随手写，集中管理</h3>
+<p>在会议纪要、项目笔记或日记里随手写下待办。侧栏汇总整个工作区的任务，可按今天、逾期、未安排等筛选。把任务拖进日历安排时间，点开条目就能回到原文。</p>
+</div>
+<a class="feature-shot" href="feature-todos.webp" aria-label="放大查看 笔记里的待办和工作区待办侧栏">
+<img src="feature-todos.webp" width="1920" height="1143" loading="lazy" alt="左侧笔记中有两项待办，右侧按日期汇总读书会、露营计划和展览筹备中的五项未完成任务。">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+</article>
+<article class="feature-card">
+<div class="feature-copy">
+<h3>按日期写日记</h3>
+<p>从日历打开当天的日记，记下见闻、想法和任务。每天的日记都是独立的文档包，在工作区里按年、月和日期整理。</p>
+</div>
+<a class="feature-shot" href="feature-diary.webp" aria-label="放大查看 按日期归档的日记">
+<img src="feature-diary.webp" width="1920" height="1143" loading="lazy" alt="左侧文件树按年和月列出两篇日记，右侧打开了 12 月 11 日的湖边散步日记。">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+</article>
+<article class="feature-card">
+<div class="feature-copy">
+<h3>用番茄钟专注一件事</h3>
+<p>选一项待办，在侧栏启动番茄钟。专注、短休息和长休息的时长可自定义，完成后可以查看专注次数与时长。</p>
+</div>
+<a class="feature-shot" href="feature-pomodoro.webp" aria-label="放大查看 侧栏里的番茄钟和专注统计">
+<img src="feature-pomodoro.webp" width="1920" height="1143" loading="lazy" alt="露营笔记旁边显示正在运行的番茄钟、暂停按钮和专注统计。">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+</article>
+<article class="feature-card">
+<div class="feature-copy">
+<h3>任意类型的文件都能当附件</h3>
+<p>把图片、PDF、表格、音视频、压缩包等文件拖到笔记里。支持预览的格式可直接查看，其他文件可从附件卡片打开。导入的文件和正文存进同一个文档包。</p>
+</div>
+<a class="feature-shot" href="feature-attachments.webp" aria-label="放大查看 文中的附件卡片和附件侧栏">
+<img src="feature-attachments.webp" width="1920" height="1143" loading="lazy" alt="一篇露营笔记中的 ZIP、CSV 和 WAV 以附件卡片显示，并出现在右侧附件列表。">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+</article>
+</div>
+<div class="feature-more">
+<article><h3>边写边排版</h3><p>用 Markdown 写作，直接看到标题、表格和公式的排版效果，也可以导出 PDF。</p></article>
+<article><h3>用中文和拼音搜索</h3><p>按中文、拼音或首字母查找标题、正文、待办和附件名。</p></article>
 </div>
 </section>
 <section class="wrap faq" id="faq"><h2>常见问题</h2><div>
@@ -104,6 +144,6 @@
 </section>
 </main>
 <footer class="wrap"><a href="#top" class="brand"><img src="icon.png" width="28" height="28" alt="">Kangaroo</a><a href="https://github.com/Jowisdom/Kangaroo/issues">反馈问题 ↗</a><a href="https://github.com/Jowisdom/Kangaroo/blob/main/LICENSE">MIT License</a></footer>
-<dialog id="gallery" aria-label="软件界面大图"><button aria-label="关闭大图">×</button><img alt="Kangaroo 旅行笔记示例大图"></dialog>
+<dialog id="gallery" aria-label="软件界面大图"><button aria-label="关闭大图">×</button><img alt=""></dialog>
 <script src="site.js"></script>
 </body></html>
