@@ -227,3 +227,47 @@ dialog button{position:absolute;top:12px;right:12px;color:white;background:#102d
   .linked-demo > p { font-size: 15px; }
   .demo-steps button { padding-inline: 10px; font-size: 13px; }
 }
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.language-switch {
+  border: 1px solid #c9cfc5;
+  border-radius: 30px;
+  padding: 10px 15px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.language-switch:hover { background: #ecefe7; }
+:lang(en) .intro h1 { font-size: clamp(45px, 5.1vw, 76px); }
+:lang(en) .pack { overflow-wrap: anywhere; }
+.release-highlight {
+  text-align: left;
+  width: min(650px, 100%);
+  margin: 24px auto 0;
+  padding: 14px 18px;
+  border: 1px solid #d9e1d5;
+  border-radius: 12px;
+  background: #fffefa;
+}
+.release-highlight summary { font-size: 16px; }
+#get .release-highlight p { font-size: 15px; padding: 0; }
+.release-highlight .feature-shot { margin: 14px 0 0; }
+@media (max-width: 1000px) {
+  :lang(en) .links { gap: 17px; }
+}
+@media (max-width: 750px) {
+  .nav-actions { gap: 7px; }
+  .language-switch { padding: 8px 10px; font-size: 13px; }
+  :lang(en) .intro h1 { font-size: clamp(36px, 8vw, 52px); }
+  :lang(en) .intro .actions { flex-wrap: wrap; gap: 8px 20px; }
+}
+@media (max-width: 365px) {
+  .nav-actions .git span { display: none; }
+}
+@media (max-width: 365px) {
+  nav .brand { font-size: 20px; gap: 6px; }
+}

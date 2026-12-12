@@ -8,7 +8,7 @@ function activate(button) {
 for (const button of document.querySelectorAll('[data-img]')) {
   button.addEventListener('click', () => {
     activate(button);
-    preview.src = button.dataset.img + '.png';
+    preview.src = new URL(button.dataset.img + '.png', preview.src).href;
   });
 }
 for (const button of document.querySelectorAll('[data-detail]')) {
@@ -17,6 +17,13 @@ for (const button of document.querySelectorAll('[data-detail]')) {
     document.querySelector('#detail').textContent = button.dataset.detail;
   });
 }
+const languageLinks = document.querySelectorAll('[data-language-switch]');
+function updateLanguageLinks() {
+  for (const link of languageLinks) link.hash = window.location.hash;
+}
+updateLanguageLinks();
+window.addEventListener('hashchange', updateLanguageLinks);
+
 const demoSteps = [...document.querySelectorAll('.demo-steps button')];
 for (const button of demoSteps) {
   button.addEventListener('click', () => {
