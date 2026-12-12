@@ -1,6 +1,6 @@
 # Kangaroo
 
-**笔记和文件，放在一起。** [浏览官网](https://jowisdom.github.io/Kangaroo/) · [下载安装包](https://jowisdom.github.io/Kangaroo/#get) · [从源码运行](#quick-start) · [反馈问题](https://github.com/Jowisdom/Kangaroo/issues)
+**笔记和文件，放在一起。** [中文官网](https://jowisdom.github.io/Kangaroo/) · [English website](https://jowisdom.github.io/Kangaroo/en/) · [下载安装包](https://jowisdom.github.io/Kangaroo/#get) · [从源码运行](#quick-start) · [反馈问题](https://github.com/Jowisdom/Kangaroo/issues)
 
 Kangaroo 是一款本地优先的 Markdown 笔记软件，支持 macOS、Windows 和 Linux。打开电脑里的文件夹，就能沿用熟悉的目录整理笔记。
 
@@ -15,21 +15,21 @@ Kangaroo 是一款本地优先的 Markdown 笔记软件，支持 macOS、Windows
 
 Kangaroo is a local-first Markdown notebook for macOS, Windows and Linux. Open a folder as your workspace. Each note keeps its text, rich document structure and imported files together in a portable `.kangaroo` bundle.
 
-## 下载 Kangaroo 2.0.163
+## 下载 Kangaroo 2.0.164
 
 | 系统 | Intel / AMD x64 | ARM64 |
 | --- | --- | --- |
-| macOS | [Intel 版 DMG](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-mac-x64.dmg) | [Apple 芯片版 DMG](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-mac-arm64.dmg) |
-| Windows | [x64 安装程序](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-win-x64.exe) | [ARM64 安装程序](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-win-arm64.exe) |
-| Linux | [AppImage](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-linux-x64.AppImage) · [DEB](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-linux-x64.deb) | [AppImage](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-linux-arm64.AppImage) · [DEB](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/Kangaroo-2.0.163-linux-arm64.deb) |
+| macOS | [Intel 版 DMG](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-mac-x64.dmg) | [Apple 芯片版 DMG](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-mac-arm64.dmg) |
+| Windows | [x64 安装程序](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-win-x64.exe) | [ARM64 安装程序](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-win-arm64.exe) |
+| Linux | [AppImage](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-linux-x64.AppImage) · [DEB](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-linux-x64.deb) | [AppImage](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-linux-arm64.AppImage) · [DEB](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-linux-arm64.deb) |
 
-[版本说明](https://github.com/Jowisdom/Kangaroo/releases/tag/v2.0.163) · [SHA-256 校验文件](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.163/SHA256SUMS.txt) · [历史版本](https://github.com/Jowisdom/Kangaroo/releases)
+[版本说明](https://github.com/Jowisdom/Kangaroo/releases/tag/v2.0.164) · [SHA-256 校验文件](https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/SHA256SUMS.txt) · [历史版本](https://github.com/Jowisdom/Kangaroo/releases)
 
 macOS 安装包未经开发者签名和公证，Windows 安装包未签名，系统可能提示无法验证发布者。Linux 的 AppImage 需要执行权限，Debian 和 Ubuntu 用户也可以直接安装 DEB 包。
 
 ## Quick start
 
-当前源码版本为 **2.0.163**。安装 Node.js 和 npm 后，在项目根目录运行以下命令。使用源码 ZIP 时，先解压再进入目录，跳过前两行。
+当前源码版本为 **2.0.164**。安装 Node.js 和 npm 后，在项目根目录运行以下命令。使用源码 ZIP 时，先解压再进入目录，跳过前两行。
 
 ```sh
 git clone https://github.com/Jowisdom/Kangaroo.git

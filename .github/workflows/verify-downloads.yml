@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - website/index.html
+      - website/en/index.html
       - .github/workflows/verify-downloads.yml
   workflow_dispatch:
 permissions:
@@ -30,6 +31,7 @@ jobs:
           echo SHA256SUMS.txt >> dist/check/expected
           while read -r name; do
             grep -Fq "href=\"$base/$name\"" website/index.html
+            grep -Fq "href=\"$base/$name\"" website/en/index.html
             grep -Fq "($base/$name)" README.md
             curl -fsSL --retry 3 --max-time 180 "$base/$name" -o "dist/check/$name"
           done < dist/check/expected

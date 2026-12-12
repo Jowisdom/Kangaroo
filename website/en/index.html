@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kangaroo · Notes and files, together</title>
+<meta name="description" content="Kangaroo is a local-first Markdown notebook for Mac, Windows, and Linux. Organize notes in your own folders, with images, PDFs, and other files stored alongside the text.">
+<meta name="theme-color" content="#fbfaf4"><meta property="og:title" content="Kangaroo · Notes and files, together"><meta property="og:description" content="Open a folder and start writing. Each note keeps its text and attachments in one portable bundle."><meta property="og:image" content="https://jowisdom.github.io/Kangaroo/light.png">
+<link rel="canonical" href="https://jowisdom.github.io/Kangaroo/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://jowisdom.github.io/Kangaroo/">
+<link rel="alternate" hreflang="en" href="https://jowisdom.github.io/Kangaroo/en/">
+<link rel="alternate" hreflang="x-default" href="https://jowisdom.github.io/Kangaroo/">
+<meta property="og:locale" content="en_US"><meta property="og:url" content="https://jowisdom.github.io/Kangaroo/en/">
+<link rel="icon" href="../icon.png"><link rel="stylesheet" href="../style.css?v=1c7d0ce7be">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.63 22.41c.58.11.79-.25.79-.56v-2.16c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.05a4.49 4.49 0 0 1 1.19 3.1c0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.18c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 7V5a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 9h20"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+</defs></svg>
+<header id="top"><nav class="wrap" aria-label="Main navigation">
+<a class="brand" href="#top"><img src="../icon.png" width="37" height="37" alt="">Kangaroo</a>
+<div class="links"><a href="#together">Notes and files</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="#get">Download</a></div>
+<div class="nav-actions"><a class="language-switch" data-language-switch href="../" hreflang="zh-CN" lang="zh-CN">中文</a>
+<a class="git" href="https://github.com/Jowisdom/Kangaroo"><svg><use href="#github"/></svg>GitHub <span>↗</span></a>
+</div>
+</nav></header>
+<main>
+<section class="hero">
+<div class="scenery" aria-hidden="true"></div>
+<div class="intro">
+<h1>Notes and files, <em>together<svg viewBox="0 0 330 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q136-6 326 11Q162 6 5 18Z" fill="#e8a64d"/></svg></em></h1>
+<p>Open a local folder and start writing in Markdown.<br> Drop in images, PDFs, and spreadsheets. They travel with the note.</p>
+<div class="actions"><a class="primary" href="#get"><svg><use href="#down"/></svg>Download Kangaroo</a><a href="#together" class="more">See how notes are stored<svg><use href="#arrow"/></svg></a></div>
+</div>
+<figure>
+<button class="frame" id="zoomBtn" aria-label="Enlarge the Kangaroo screenshot"><i aria-hidden="true"></i><img src="../light.png" id="preview" width="2320" height="1240" alt="The Kangaroo app with a file tree on the left and a camping note with a landscape image, tasks, and an attached spreadsheet on the right." fetchpriority="high"><span><svg><use href="#zoom"/></svg></span></button>
+<figcaption><div class="switch" aria-label="Switch screenshot appearance"><button data-img="light" aria-pressed="true">Light</button><button data-img="dark" aria-pressed="false">Dark</button></div><span>App screenshot · Chinese sample notes</span></figcaption>
+</figure>
+</section>
+<section class="wrap story" id="together">
+<div class="storycopy"><div class="tag">Your folder is your workspace</div><h2>One note, one self-contained bundle</h2>
+<p>Write up a camping itinerary and drop in a photo and a gear list. Kangaroo saves them in the same <code>.kangaroo</code> bundle.</p>
+<p>When you switch computers or share the plan, copy the whole bundle to take the images and imported files with you.</p></div>
+<div class="explorer">
+<div class="crumb"><svg><use href="#folder"/></svg>My Notes <b>›</b> Travel</div>
+<div class="pack"><img src="../icon.png" width="27" height="27" alt="">Lakeside Camping.kangaroo</div>
+<div class="tree" aria-label="Select a file to see what it stores">
+<button data-detail="A Markdown copy of your note, readable in any text editor. Edit the original note in Kangaroo." aria-pressed="false"><svg><use href="#file"/></svg>text.md <small>Note text</small></button>
+<button data-detail="Stores the rich-text structure, including table layouts, formatting, and task details." aria-pressed="false"><svg><use href="#file"/></svg>document.json <small>Structure</small></button>
+<button data-detail="Stores the document ID and metadata so Kangaroo can check the bundle." aria-pressed="false"><svg><use href="#file"/></svg>manifest.json <small>Metadata</small></button>
+<button data-detail="Imported images and spreadsheets live here. Move the entire bundle to keep them with the note." aria-pressed="true"><svg><use href="#folder"/></svg>attachments/ <small>Attachments</small></button>
+<div class="children">Lakeside.svg · Camping Gear.xlsx</div>
+</div>
+<p id="detail" aria-live="polite">Imported images and spreadsheets live here. Move the entire bundle to keep them with the note.</p>
+</div>
+</section>
+<section id="features" class="wrap features" aria-labelledby="features-title">
+<h2 id="features-title">Features</h2>
+<section class="linked-demo" id="calendar-workflow" aria-labelledby="linked-title">
+<h3 id="linked-title">Calendar, tasks, and daily notes</h3>
+<p>Write “Confirm the campsite” in a daily note. It appears in the task sidebar and on that day’s calendar. Give it a time slot, then complete it on the calendar. The checkbox in the daily note updates as well.</p>
+<div class="demo-steps" role="group" aria-label="Switch between workflow steps">
+<button type="button" aria-pressed="false" aria-controls="demo-write">Write a task</button>
+<button type="button" aria-pressed="true" aria-controls="demo-calendar">Schedule it</button>
+<button type="button" aria-pressed="false" aria-controls="demo-complete">Check the daily note</button>
+</div>
+<figure class="demo-frame" id="demo-write" hidden>
+<a class="feature-shot" href="../linked-write.webp" aria-label="Enlarge the daily note and tasks screenshot">
+<img src="../linked-write.webp" width="2100" height="1155" loading="lazy" alt="The December 11 daily note and right sidebar both show Confirm the campsite and Check the gear list.">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+<figcaption>Tasks written in the daily note also appear in the sidebar.</figcaption>
+</figure>
+<figure class="demo-frame" id="demo-calendar">
+<a class="feature-shot" href="../linked-calendar.webp" aria-label="Enlarge the calendar, task sidebar, and daily note shortcut screenshot">
+<img src="../linked-calendar.webp" width="2100" height="1155" loading="lazy" alt="Confirm the campsite is scheduled from 10:00 to 11:00. The sidebar shows the same task and its source, the December 11 daily note. The blue pen icon opens that note.">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+<figcaption>The calendar and sidebar show the same task. Double-click the blue pen by the date to open the daily note.</figcaption>
+</figure>
+<figure class="demo-frame" id="demo-complete" hidden>
+<a class="feature-shot" href="../linked-complete.webp" aria-label="Enlarge the completed task in the original daily note">
+<img src="../linked-complete.webp" width="2100" height="1155" loading="lazy" alt="Back in the December 11 daily note, Confirm the campsite is checked in both the note and sidebar, and its scheduled time appears beside it.">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+<figcaption>Complete the task on the calendar, then double-click it to return to the note. It’s checked in the note and the sidebar.</figcaption>
+</figure>
+</section>
+<div class="feature-grid">
+<article class="feature-card">
+<div class="feature-copy">
+<h3>Capture tasks in any note</h3>
+<p>Jot down tasks in meeting notes, project notes, or your journal. The sidebar gathers them across the workspace, with filters for today, overdue, and unscheduled tasks. Drag a task onto the calendar to schedule it, or open it to jump back to the source.</p>
+</div>
+<a class="feature-shot" href="../feature-todos.webp" aria-label="Enlarge the note and workspace task sidebar screenshot">
+<img src="../feature-todos.webp" width="1920" height="1143" loading="lazy" alt="A note shows two tasks. The sidebar gathers five unfinished tasks from three different notes.">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+</article>
+<article class="feature-card">
+<div class="feature-copy">
+<h3>Daily notes by date</h3>
+<p>Open a day’s note from the calendar to record what happened, what you’re thinking, and what’s next. Each day is a separate bundle, organized by year and month in your workspace.</p>
+</div>
+<a class="feature-shot" href="../feature-diary.webp" aria-label="Enlarge the daily note and file tree screenshot">
+<img src="../feature-diary.webp" width="1920" height="1143" loading="lazy" alt="The file tree groups two daily notes by year and month. A December 11 entry about a lakeside walk is open.">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+</article>
+<article class="feature-card">
+<div class="feature-copy">
+<h3>Focus with a Pomodoro timer</h3>
+<p>Choose a task and start the timer from the sidebar. Set your own focus intervals and break lengths, and review how many sessions you completed and how long you focused.</p>
+</div>
+<a class="feature-shot" href="../feature-pomodoro.webp" aria-label="Enlarge the Pomodoro timer and focus stats screenshot">
+<img src="../feature-pomodoro.webp" width="1920" height="1143" loading="lazy" alt="A running Pomodoro timer, a pause button, and focus stats sit next to the camping note.">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+</article>
+<article class="feature-card">
+<div class="feature-copy">
+<h3>Attach any file type</h3>
+<p>Drop images, PDFs, spreadsheets, audio, video, or archives into a note. Preview supported formats in Kangaroo or open other files from their attachment cards. Imported files live in the same bundle as the note.</p>
+</div>
+<a class="feature-shot" href="../feature-attachments.webp" aria-label="Enlarge the attachment cards and sidebar screenshot">
+<img src="../feature-attachments.webp" width="1920" height="1143" loading="lazy" alt="The camping note shows ZIP, CSV, and WAV attachment cards, with the same files listed in the attachment sidebar.">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+</article>
+</div>
+<div class="feature-more">
+<article><h3>Write and format in one view</h3><p>Write with Markdown and see headings, tables, and equations as you type. Export to PDF when you’re finished.</p></article>
+<article><h3>Search by text or pinyin</h3><p>Find titles, note text, tasks, and attachment names by text, pinyin, or pinyin initials.</p></article>
+</div>
+</section>
+<section class="wrap faq" id="faq"><h2>FAQ</h2><div>
+<details open><summary>Can I read my notes without Kangaroo?</summary><p>Yes. Open <code>text.md</code> in the bundle to read the note, and look in <code>attachments</code> for its files. Keep the entire bundle to preserve formatting and task details.</p></details>
+<details><summary>How do I back up my notes or move to another computer?</summary><p>Copy the entire <code>.kangaroo</code> bundle or your workspace folder. Imported files travel with the note. Links to external files still need those files at their original paths.</p></details>
+<details><summary>What about my existing Markdown or TextBundle files?</summary><p>Open Markdown files directly. When importing a TextBundle, Kangaroo creates a bundle of its own, copies the images and attachments, and updates the links while preserving the original.</p></details>
+<details><summary>Do I need an account or an internet connection?</summary><p>Writing and searching work offline, without an account. Kangaroo can rebuild its search and task indexes from the bundles on your computer.</p></details>
+</div></section>
+<section id="get" aria-labelledby="get-title">
+<h2 id="get-title">Download Kangaroo</h2>
+<p>Latest version <strong>2.0.164</strong> · Choose your operating system and processor</p>
+<details class="release-highlight">
+<summary>What’s new in 2.0.164?</summary>
+<p>The redesigned Start Writing screen offers shortcuts to create a note, open a document, or choose a workspace folder. It lists the supported formats up front, including Kangaroo, TextBundle, and Markdown.</p>
+<a class="feature-shot" href="../welcome-en.webp" aria-label="Enlarge the redesigned Start Writing screen">
+<img src="../welcome-en.webp" width="1760" height="920" loading="lazy" alt="The Start Writing screen in Kangaroo 2.0.164 offers New document, Open document, and Open workspace.">
+<span aria-hidden="true"><svg><use href="#zoom"/></svg></span>
+</a>
+</details>
+<div class="downloads">
+<div class="platform">
+<h3><img src="../apple.svg" alt="" width="28" height="30">macOS</h3>
+<p>Check About This Mac to see which chip you have.</p>
+<div class="packages">
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-mac-arm64.dmg" aria-label="Download macOS Apple silicon dmg"><span>Apple silicon</span><small>DMG</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-mac-x64.dmg" aria-label="Download macOS Intel dmg"><span>Intel</span><small>DMG</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+</div></div>
+<div class="platform">
+<h3><img src="../windows.svg" alt="" width="28" height="30">Windows</h3>
+<p>Choose x64 for Intel or AMD processors.</p>
+<div class="packages">
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-win-x64.exe" aria-label="Download Windows x64 exe"><span>x64</span><small>EXE</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-win-arm64.exe" aria-label="Download Windows ARM64 exe"><span>ARM64</span><small>EXE</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+</div></div>
+<div class="platform">
+<h3><img src="../linux.svg" alt="" width="28" height="30">Linux</h3>
+<p>Use the DEB package on Debian or Ubuntu.</p>
+<div class="packages">
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-linux-x64.AppImage" aria-label="Download Linux x64 AppImage"><span>x64</span><small>AppImage</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-linux-arm64.AppImage" aria-label="Download Linux ARM64 AppImage"><span>ARM64</span><small>AppImage</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-linux-x64.deb" aria-label="Download Linux x64 deb"><span>x64</span><small>DEB</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/Kangaroo-2.0.164-linux-arm64.deb" aria-label="Download Linux ARM64 deb"><span>ARM64</span><small>DEB</small><svg aria-hidden="true"><use href="#down"/></svg></a>
+</div></div>
+</div>
+<div class="release-links">
+<a href="https://github.com/Jowisdom/Kangaroo/releases/tag/v2.0.164">Release notes ↗</a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases/download/v2.0.164/SHA256SUMS.txt">SHA-256 checksums</a>
+<a href="https://github.com/Jowisdom/Kangaroo/archive/refs/tags/v2.0.164.zip">Source code</a>
+<a href="https://github.com/Jowisdom/Kangaroo/releases">Past releases ↗</a>
+</div>
+<p class="notice">The macOS builds are not Developer ID signed or notarized. The Windows builds are unsigned. Your OS may show a publisher warning.<br>On Linux, make the AppImage executable before running it.</p>
+</section>
+</main>
+<footer class="wrap"><a href="#top" class="brand"><img src="../icon.png" width="28" height="28" alt="">Kangaroo</a><a data-language-switch href="../" hreflang="zh-CN" lang="zh-CN">中文</a><a href="https://github.com/Jowisdom/Kangaroo/issues">Report an issue ↗</a><a href="https://github.com/Jowisdom/Kangaroo/blob/main/LICENSE">MIT License</a></footer>
+<dialog id="gallery" aria-label="Enlarged app screenshot"><button aria-label="Close screenshot">×</button><img alt=""></dialog>
+<script src="../site.js?v=b74ef9fef1"></script>
+</body></html>
