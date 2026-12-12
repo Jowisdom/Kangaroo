@@ -928,11 +928,21 @@ function getBundlePathFromArgv(argv = []) {
     return null;
 }
 
-// 监听：打开 TextBundle 文件夹
 ipcMain.handle('dialog:openBundle', async (_, options = {}) => {
-    const properties = ['openFile', 'openDirectory', 'createDirectory'];
+    const bundleExtensions = ['kangaroo', 'textbundle'];
+    const markdownExtensions = ['md', 'markdown', 'mdown', 'mkd'];
+    let properties = ['openFile', 'openDirectory', 'createDirectory'];
+    let filters = [{ name: 'Kangaroo / Markdown', extensions: [...bundleExtensions, ...markdownExtensions] }];
 
-    if (process.platform === 'darwin') {
+    if (options.kind === 'markdown') {
+        properties = ['openFile'];
+        filters = [{ name: 'Markdown', extensions: markdownExtensions }];
+    } else if (options.kind === 'bundle') {
+        properties = ['openDirectory', 'createDirectory'];
+        filters = [];
+    }
+
+    if (process.platform === 'darwin' && options.kind !== 'markdown') {
         properties.push('treatPackageAsDirectory');
     }
 
@@ -941,9 +951,7 @@ ipcMain.handle('dialog:openBundle', async (_, options = {}) => {
         buttonLabel: options.buttonLabel || undefined,
         defaultPath: options.defaultPath || undefined,
         properties,
-        filters: [
-            { name: 'Kangaroo / Markdown', extensions: ['kangaroo', 'textbundle', 'md', 'markdown', 'mdown', 'mkd'] }
-        ]
+        filters
     });
 
     if (canceled || filePaths.length === 0) return null;

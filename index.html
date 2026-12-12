@@ -6298,10 +6298,9 @@
             position: absolute;
             inset: 0;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            pointer-events: none;
+            flex-direction: column;
+            overflow: auto;
+            padding: 24px clamp(12px, 4%, 32px);
             z-index: 3;
         }
 
@@ -6310,30 +6309,231 @@
         }
 
         .editor-empty-card {
-            text-align: center;
+            width: min(580px, 100%);
+            margin: auto;
+            container-type: inline-size;
+        }
+        .editor-empty-card:has(#empty-open-markdown:not([hidden])) {
+            --separate-markdown: 1;
+            width: min(800px, 100%);
+        }
+        .editor-empty-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         .editor-empty-title {
-            font-size: calc(var(--ui-font-size) + 3px);
-            font-weight: 600;
-            color: var(--text);
+            margin: 0;
+            font-size: calc(var(--ui-font-size) + 12px);
+            line-height: 1.3;
+            font-weight: 650;
+            letter-spacing: -.025em;
         }
-        .editor-empty-actions {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 6px;
-            margin-top: 14px;
-        }
-        #editor-empty-state button {
-            pointer-events: auto;
-            padding: 6px 12px;
+        .editor-empty-card button {
             font: inherit;
-            color: var(--text);
-            border-radius: 7px !important;
-            border-color: var(--button-border) !important;
+            overflow-wrap: anywhere;
+        }
+        .editor-empty-card button:focus-visible {
+            outline: 2px solid var(--accent-strong);
+            outline-offset: 3px;
         }
         #empty-new-document {
-            background: color-mix(in srgb, var(--accent) 16%, var(--editor-bg-start)) !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: calc(var(--ui-font-size) - 1px);
+            color: light-dark(white, #101621);
+            background: light-dark(color-mix(in srgb, var(--accent-strong) 84%, black), var(--accent));
+            box-shadow: inset 0 1px 0 #ffffff24;
+        }
+        #empty-new-document:hover {
+            filter: brightness(1.1);
+        }
+        .editor-empty-actions {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(0, 1fr);
+            gap: 16px;
+        }
+        .editor-empty-action {
+            --tint: #559aff;
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            padding: 0 20px 20px;
+            border-radius: 16px;
+            border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
+            background: radial-gradient(ellipse at 50% 24%, color-mix(in srgb, var(--tint) 14%, transparent), transparent 69%),
+                        light-dark(#ffffffa8, #ffffff09);
+            text-align: start;
+            line-height: 1.45;
+        }
+        .editor-empty-action[hidden] {
+            display: none;
+        }
+        .editor-empty-action::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(circle, var(--text) .7px, transparent .9px) center top / 12px 12px;
+            mask-image: linear-gradient(black, transparent 67%);
+            opacity: .15;
+        }
+        .editor-empty-action:is(:hover, :focus-visible) {
+            border-color: color-mix(in srgb, var(--tint) 65%, var(--button-border));
+            background-color: color-mix(in srgb, var(--tint) 8%, transparent);
+        }
+        .editor-empty-action-title {
+            font-size: calc(var(--ui-font-size) + 2px);
+            font-weight: 600;
+        }
+        .editor-empty-action-detail {
+            margin-top: 5px;
+            color: var(--text-soft);
+            font-size: max(12px, var(--ui-font-size) - 1px);
+            text-wrap: balance;
+        }
+        #empty-open-workspace-detail {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .editor-empty-arrow {
+            position: absolute;
+            top: 17px;
+            right: 17px;
+            color: var(--text-soft);
+            rotate: -45deg;
+            font-size: 13px;
+        }
+        .editor-empty-action:is(:hover, :focus-visible) .editor-empty-arrow {
+            color: var(--text);
+        }
+
+        /* The paper and folder share a baseline above the action labels. */
+        .empty-paper {
+            position: relative;
+            align-self: center;
+            width: 66px;
+            height: 74px;
+            margin: 30px 0 24px;
+            filter: drop-shadow(0 8px 10px #0002);
+        }
+        .empty-paper::before,
+        .empty-paper::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 6px;
+        }
+        .empty-document::before {
+            inset: 4px 9px 0 2px;
+            background: linear-gradient(125deg, #92cfff, #337cea 80%);
+            box-shadow: inset 0 1px 1px #fff9;
+            transform: rotate(-12deg);
+        }
+        .empty-document::after {
+            inset: 0 0 4px 11px;
+            background:
+                linear-gradient(#4283ea 0 0) 10px 13px / 19px 5px,
+                repeating-linear-gradient(#a2bcdb 0 3px, transparent 3px 9px) 10px 28px / 35px 21px,
+                linear-gradient(#a2bcdb 0 0) 10px 55px / 24px 3px,
+                linear-gradient(135deg, white 20%, #d9eaff);
+            background-repeat: no-repeat;
+            box-shadow: inset 0 1px 1px white, 0 3px 7px #12356430;
+            transform: rotate(9deg);
+        }
+        #empty-open-workspace {
+            --tint: #e7a343;
+        }
+        .empty-folder {
+            width: 84px;
+            transform: rotate(-6deg);
+        }
+        .empty-folder::before {
+            inset: 9px 3px 4px 0;
+            background: linear-gradient(140deg, #ffcb61, #e28a1c 56%);
+            clip-path: polygon(0 0, 36% 0, 46% 13%, 100% 13%, 100% 100%, 0 100%);
+        }
+        .empty-folder > span {
+            position: absolute;
+            inset: 16px 10px 12px 9px;
+            background: linear-gradient(white, #ffe4ad);
+            border-radius: 4px;
+            transform: rotate(10deg);
+            box-shadow: -3px 4px 0 #fff6df;
+        }
+        .empty-folder::after {
+            inset: 27px 0 3px 0;
+            background: linear-gradient(160deg, #ffe49c, #ffb83d 75%);
+            box-shadow: inset 0 1px 1px #fff9, 0 -2px 6px #96530029;
+            transform: skewX(-9deg);
+        }
+        #empty-open-markdown {
+            --tint: #a48bff;
+        }
+        .empty-markdown {
+            display: grid;
+            place-items: center;
+            color: light-dark(#7553ca, #b6a3ff);
+            font-size: 54px;
+            transform: rotate(7deg);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .empty-paper, .empty-paper::after {
+                transition: transform 200ms ease-out, translate 200ms ease-out;
+            }
+            .editor-empty-action:is(:hover, :focus-visible) .empty-paper {
+                translate: 0 -4px;
+            }
+            .editor-empty-action:is(:hover, :focus-visible) .empty-folder::after {
+                transform: translateY(5px) skewX(-14deg) scaleY(.85);
+            }
+            .editor-empty-action:is(:hover, :focus-visible) .empty-document::after {
+                transform: rotate(14deg) translateX(3px);
+            }
+        }
+        @container (width < 510px) or (style(--separate-markdown: 1) and (width < 650px)) {
+            .editor-empty-actions {
+                grid-auto-flow: row;
+                gap: 10px;
+            }
+            .editor-empty-action {
+                display: grid;
+                grid-template-columns: 60px minmax(0, 1fr);
+                align-content: center;
+                align-items: center;
+                column-gap: 12px;
+                padding: 14px;
+            }
+            .empty-paper {
+                grid-row: 1 / 3;
+                justify-self: center;
+                margin: -10px 0;
+                scale: .65;
+            }
+            .editor-empty-arrow {
+                display: none;
+            }
+        }
+        @container (width < 260px) {
+            .editor-empty-action {
+                display: flex;
+            }
+            .empty-paper {
+                display: none;
+            }
         }
         #editor-shell.is-empty :is(.editor-toolbar-wrap, #outline-float, #editor-container) {
             display: none;
@@ -8372,19 +8572,19 @@
             display: none;
         }
         /* Linux window controls use the title bar styles in top-chrome.css. */
-        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *)) {
+        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-empty-state *, #editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *)) {
             border-radius: 0 !important;
             background: transparent !important;
             border: 1px solid transparent !important;
             box-shadow: none !important;
         }
-        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *)):hover {
+        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-empty-state *, #editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *)):hover {
             background: var(--interactive-hover, color-mix(in srgb, var(--sidebar-tab-active-start) 36%, transparent 64%)) !important;
         }
-        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *)):focus:not(:where(:root[data-theme="dark-pure-black"] *)),
-        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *)):focus-visible:not(:where(:root[data-theme="dark-pure-black"] *)),
-        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *)).active,
-        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *))[aria-pressed="true"] {
+        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-empty-state *, #editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *)):focus:not(:where(:root[data-theme="dark-pure-black"] *)),
+        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-empty-state *, #editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *)):focus-visible:not(:where(:root[data-theme="dark-pure-black"] *)),
+        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-empty-state *, #editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *)).active,
+        button:not(.editor-tab):not(.editor-tab-close):not(.table-grid-cell):not(.kangaroo-file-card-footer-action):not(:where(#editor-empty-state *, #editor-toolbar *, .editor-toolbar-submenu *, #settings-modal *, body.is-linux .window-controls *))[aria-pressed="true"] {
             border-radius: 0 !important;
             background: var(--button-selected-bg, linear-gradient(135deg, var(--sidebar-tab-active-start), var(--sidebar-tab-active-end))) !important;
             color: var(--button-selected-text, var(--accent-contrast)) !important;
@@ -8892,13 +9092,35 @@
                 </div>
                 <div id="editor-container"></div>
                 <div id="editor-empty-state">
-                    <div class="editor-empty-card">
-                        <div class="editor-empty-title">还没有打开文档</div>
-                        <div class="editor-empty-actions">
-                            <button id="empty-new-document" type="button">新建文档</button>
-                            <button id="empty-open-document" type="button">打开文档</button>
+                    <section class="editor-empty-card" aria-labelledby="editor-empty-title">
+                        <div class="editor-empty-header">
+                            <h1 id="editor-empty-title" class="editor-empty-title">开始写作</h1>
+                            <button id="empty-new-document" type="button">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                <span id="empty-new-document-title">新建文档</span>
+                            </button>
                         </div>
-                    </div>
+                        <div class="editor-empty-actions">
+                            <button id="empty-open-document" class="editor-empty-action" type="button" aria-labelledby="empty-open-document-title" aria-describedby="empty-open-document-detail">
+                                <span class="empty-paper empty-document" aria-hidden="true"></span>
+                                <span id="empty-open-document-title" class="editor-empty-action-title">打开文档</span>
+                                <span id="empty-open-document-detail" class="editor-empty-action-detail">Kangaroo · TextBundle · Markdown</span>
+                                <i class="fa-solid fa-arrow-right editor-empty-arrow" aria-hidden="true"></i>
+                            </button>
+                            <button id="empty-open-markdown" class="editor-empty-action" type="button" aria-labelledby="empty-open-markdown-title" aria-describedby="empty-open-markdown-detail" hidden>
+                                <span class="empty-paper empty-markdown" aria-hidden="true"><i class="fa-brands fa-markdown"></i></span>
+                                <span id="empty-open-markdown-title" class="editor-empty-action-title">打开 Markdown</span>
+                                <span id="empty-open-markdown-detail" class="editor-empty-action-detail">.md · .markdown · .mdown · .mkd</span>
+                                <i class="fa-solid fa-arrow-right editor-empty-arrow" aria-hidden="true"></i>
+                            </button>
+                            <button id="empty-open-workspace" class="editor-empty-action" type="button" aria-labelledby="empty-open-workspace-title" aria-describedby="empty-open-workspace-detail">
+                                <span class="empty-paper empty-folder" aria-hidden="true"><span></span></span>
+                                <span id="empty-open-workspace-title" class="editor-empty-action-title">打开工作空间</span>
+                                <span id="empty-open-workspace-detail" class="editor-empty-action-detail">选择文件夹，在侧边栏浏览文档</span>
+                                <i class="fa-solid fa-arrow-right editor-empty-arrow" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </section>
                 </div>
             </div>
             <div class="editor-toolbar-wrap">

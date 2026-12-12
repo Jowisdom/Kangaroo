@@ -101,6 +101,7 @@ revokeRendererNodeGlobals();
 let markdownRenderer = null;
 const IS_MACOS = processRef.platform === 'darwin';
 const IS_LINUX = processRef.platform === 'linux';
+const USE_SEPARATE_DOCUMENT_PICKERS = processRef.platform === 'win32' || IS_LINUX;
 const SHORTCUT_MODIFIER_LABEL = IS_MACOS ? 'Cmd' : 'Ctrl';
 const APP_LANGUAGE_KEY = 'codex.app.language.v1';
 const KANGAROO_INTERNAL_SLICE_MIME = 'application/x-kangaroo-slice+json';
@@ -341,12 +342,17 @@ function applyLocalizedChromeText() {
     setLocalizedTitle('bottom-sidebar-toggle-button', t('切换侧边栏'));
     setLocalizedPlaceholder('toolbar-search-input', t('搜索标题、正文、待办、附件'));
     setLocalizedTitle('toolbar-search-scope', t('当前文档搜索'));
-    const emptyTitle = document.querySelector('#editor-empty-state .editor-empty-title');
-    if (emptyTitle) {
-        emptyTitle.textContent = t('还没有打开文档');
-    }
-    setLocalizedText('empty-new-document', t('新建文档'));
-    setLocalizedText('empty-open-document', t('打开文档'));
+    setLocalizedText('editor-empty-title', t('开始写作'));
+    setLocalizedText('empty-new-document-title', t('新建文档'));
+    setLocalizedText('empty-open-document-title', t('打开文档'));
+    setLocalizedText('empty-open-document-detail', USE_SEPARATE_DOCUMENT_PICKERS
+        ? '.kangaroo · .textbundle'
+        : 'Kangaroo · TextBundle · Markdown');
+    document.getElementById('empty-open-document').title = USE_SEPARATE_DOCUMENT_PICKERS
+        ? '.kangaroo · .textbundle'
+        : t('.kangaroo、.textbundle 或 Markdown（.md、.markdown、.mdown、.mkd）');
+    setLocalizedText('empty-open-markdown-title', t('打开 Markdown'));
+    updateEmptyWorkspaceAction();
     setLocalizedTitle('tab-add-button', t('新建标签页'));
     setLocalizedTitle('heading-menu-trigger', t('标题'));
     setLocalizedTitle('blockquote-toolbar-button', t('添加引用块'));
@@ -10882,6 +10888,14 @@ function formatCurrentDateText() {
     return `${year}-${month}-${day}`;
 }
 
+function updateEmptyWorkspaceAction() {
+    setLocalizedText('empty-open-workspace-title', t(workspaceRootPath ? '切换工作空间' : '打开工作空间'));
+    setLocalizedText('empty-open-workspace-detail', workspaceRootPath
+        ? t('当前工作空间：{name}', { name: path.basename(workspaceRootPath) || workspaceRootPath })
+        : t('选择文件夹，在侧边栏浏览文档'));
+    document.getElementById('empty-open-workspace').title = workspaceRootPath || t('打开文件夹作为工作空间');
+}
+
 function updateEditorEmptyState() {
     const shell = document.getElementById('editor-shell');
     const emptyState = document.getElementById('editor-empty-state');
@@ -10897,6 +10911,7 @@ function updateEditorEmptyState() {
 
     if (emptyState) {
         emptyState.hidden = hasActiveTab;
+        if (!hasActiveTab) updateEmptyWorkspaceAction();
     }
 
     if (searchInput) {
@@ -23526,9 +23541,9 @@ async function importMarkdownFolderToTarget(sourceRootPath, targetRootPath, opti
     return importedBundlePaths;
 }
 
-async function handleOpenBundle() {
+async function handleOpenBundle(options) {
     try {
-        const folderPath = await ipcRenderer.invoke('dialog:openBundle');
+        const folderPath = await ipcRenderer.invoke('dialog:openBundle', options);
 
         if (folderPath) {
             await openBundleFromExternalPath(folderPath);
@@ -23538,12 +23553,13 @@ async function handleOpenBundle() {
     }
 }
 
-async function handleOpenWorkspaceFolder() {
+async function handleOpenWorkspaceFolder({ revealSidebar = false } = {}) {
     try {
         const folderPath = await ipcRenderer.invoke('dialog:openWorkspaceFolder');
         if (!folderPath) return;
 
         setWorkspaceRoot(folderPath);
+        if (revealSidebar) saveSidebarVisibilityPreference(true);
         setSidebarTab('workspace');
     } catch (error) {
         alert(`打开文件夹失败: ${error.message}`);
@@ -33520,7 +33536,21 @@ document.getElementById('editor-tabs').addEventListener('contextmenu', (event) =
     showTabContextMenu(event, tabButton.dataset.tabId);
 });
 document.getElementById('empty-new-document').addEventListener('click', () => void createEmptyTab());
-document.getElementById('empty-open-document').addEventListener('click', () => void handleOpenBundle());
+document.getElementById('empty-open-document').addEventListener('click', () => {
+    void handleOpenBundle(USE_SEPARATE_DOCUMENT_PICKERS
+        ? { kind: 'bundle', title: t('打开 Kangaroo 或 TextBundle') }
+        : { title: t('打开文档') });
+});
+if (USE_SEPARATE_DOCUMENT_PICKERS) {
+    const openMarkdown = document.getElementById('empty-open-markdown');
+    openMarkdown.hidden = false;
+    openMarkdown.addEventListener('click', () => {
+        void handleOpenBundle({ kind: 'markdown', title: t('打开 Markdown 文档') });
+    });
+}
+document.getElementById('empty-open-workspace').addEventListener('click', () => {
+    void handleOpenWorkspaceFolder({ revealSidebar: true });
+});
 document.getElementById('tab-add-button').addEventListener('click', () => {
     void createEmptyTab();
 });
