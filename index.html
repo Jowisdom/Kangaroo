@@ -4592,21 +4592,14 @@
         #outline-mini { position: absolute; right: 0; top: 50%; transform: translateY(-50%); max-height: 85%; width: calc(8px + 34px * var(--outline-line-scale, 1)); display: flex; flex-direction: column; align-items: flex-end; gap: 7px; overflow-y: auto; overflow-x: hidden; padding: 8px 4px; box-sizing: border-box; border: 0; background: transparent; cursor: pointer; scrollbar-width: none; pointer-events: auto; }
         #outline-mini:empty { display: none; }
         #outline-mini::-webkit-scrollbar { display: none; }
-        .outline-mini-line { display: block; flex: 0 0 2px; height: 2px; width: calc(var(--outline-line-width) * var(--outline-line-scale, 1)); background: var(--text-muted); opacity: .48; border-radius: 2px; }
+        .outline-mini-line { display: block; flex: 0 0 2px; height: 2px; width: calc(var(--outline-line-width) * var(--outline-line-scale, 1)); background: var(--text-muted); opacity: .9; border-radius: 2px; }
+        :root[data-theme^="light-"] .outline-mini-line:not(.is-active) { background: #687d85; }
         .outline-mini-line.is-active { background: var(--accent-strong); opacity: 1; }
 
 
         #outline-popup { position: absolute; inset: 0; display: flex; flex-direction: column; background: rgb(from var(--menu-bg) r g b / var(--outline-opacity, .82)); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--button-border); border-radius: 10px 0 0 10px; box-shadow: none; visibility: hidden; clip-path: inset(0 0 0 100% round 10px 0 0 10px); transition: clip-path 260ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 260ms; pointer-events: none; }
-        #outline-float:has(#outline-mini:hover) #outline-popup,
-        #outline-float:has(#outline-mini:focus-visible) #outline-popup,
-        #outline-float:has(#outline-popup:hover) #outline-popup,
-        #outline-float:has(#outline-popup:focus-within) #outline-popup,
         body.outline-peek-open #outline-popup { visibility: visible; clip-path: inset(0 0 0 0 round 10px 0 0 10px); transition-delay: 0s; pointer-events: auto; }
         #outline-popup > * { transform: translateX(24px); transition: transform 260ms cubic-bezier(.22, 1, .36, 1); }
-        #outline-float:has(#outline-mini:hover) #outline-popup > *,
-        #outline-float:has(#outline-mini:focus-visible) #outline-popup > *,
-        #outline-float:has(#outline-popup:hover) #outline-popup > *,
-        #outline-float:has(#outline-popup:focus-within) #outline-popup > *,
         body.outline-peek-open #outline-popup > * { transform: translateX(0); }
         @media (prefers-reduced-motion: reduce) { #outline-popup, #outline-popup > * { transition: none; } }
         .outline-popup-header { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; padding: 12px 14px; border-bottom: 1px solid var(--button-border); font-weight: 650; }
@@ -8961,6 +8954,7 @@
 </style>
     <link rel="stylesheet" href="editor-toolbar.css">
     <link rel="stylesheet" href="top-chrome.css">
+    <link rel="stylesheet" href="document-ui.css">
 </head>
 <body class="right-sidebar-collapsed">
 <header id="app-titlebar" class="app-titlebar">
@@ -8970,16 +8964,21 @@
         <button id="app-menu-file-button" class="app-menu-button" type="button" aria-haspopup="menu" aria-expanded="false">文件</button>
         <div id="app-menu-file" class="app-menu-dropdown" role="menu" aria-label="File">
             <button id="app-menu-file-new" class="app-menu-item" type="button" data-app-menu-action="new">新建</button>
+            <button type="button" class="app-menu-item" data-app-menu-action="quickOpen" data-doc-label="快速打开">快速打开</button>
+            <button type="button" class="app-menu-item" data-app-menu-action="reopenClosed" data-doc-label="重新打开关闭的标签页">重新打开关闭的标签页</button>
+            <button type="button" class="app-menu-item" data-app-menu-action="clearRecent" data-doc-label="清除最近记录">清除最近记录</button>
             <button id="app-menu-file-open" class="app-menu-item" type="button" data-app-menu-action="open">打开</button>
             <button id="app-menu-file-open-folder" class="app-menu-item" type="button" data-app-menu-action="openFolder">打开文件夹</button>
             <button id="app-menu-file-close-folder" class="app-menu-item" type="button" data-app-menu-action="closeFolder">关闭文件夹</button>
             <button id="app-menu-file-import-markdown" class="app-menu-item" type="button" data-app-menu-action="importMarkdownFolder">导入 Markdown 文件夹</button>
-            <button id="app-menu-file-import-textbundle" class="app-menu-item" type="button" data-app-menu-action="importTextBundleFolder">导入 textbundle</button>
+            <button id="app-menu-file-import-textbundle" class="app-menu-item" type="button" data-app-menu-action="importTextBundleFolder">导入 TextBundle</button>
             <div class="app-menu-separator" aria-hidden="true"></div>
             <button id="app-menu-file-save" class="app-menu-item" type="button" data-app-menu-action="save">保存</button>
+            <button type="button" class="app-menu-item" data-app-menu-action="compareDisk" data-doc-label="比较磁盘版本">比较磁盘版本</button>
             <button id="app-menu-file-save-as" class="app-menu-item" type="button" data-app-menu-action="saveAs">另存为</button>
             <div class="app-menu-separator" aria-hidden="true"></div>
             <button id="app-menu-file-export-html" class="app-menu-item" type="button" data-app-menu-action="exportHtml">导出为 HTML 单文件</button>
+            <button type="button" class="app-menu-item" data-app-menu-action="exportMarkdown" data-doc-label="导出为 Markdown">导出为 Markdown</button>
             <button id="app-menu-file-export-pdf" class="app-menu-item" type="button" data-app-menu-action="exportPdf">导出为 PDF</button>
             <div class="app-menu-separator" aria-hidden="true"></div>
             <button id="app-menu-file-settings" class="app-menu-item" type="button" data-app-menu-action="settings">设置</button>
@@ -8989,6 +8988,8 @@
         <button id="app-menu-edit-button" class="app-menu-button" type="button" aria-haspopup="menu" aria-expanded="false">编辑</button>
         <div id="app-menu-edit" class="app-menu-dropdown" role="menu" aria-label="Edit">
             <button id="app-menu-edit-undo" class="app-menu-item" type="button" data-app-menu-action="undo">撤销</button>
+            <button type="button" class="app-menu-item" data-app-menu-action="findReplace" data-doc-label="查找与替换">查找与替换</button>
+            <button type="button" class="app-menu-item" data-app-menu-action="focusWriting" data-doc-label="专注写作">专注写作</button>
             <button id="app-menu-edit-redo" class="app-menu-item" type="button" data-app-menu-action="redo">重做</button>
             <div class="app-menu-separator" aria-hidden="true"></div>
             <button id="app-menu-edit-cut" class="app-menu-item" type="button" data-app-menu-action="cut">剪切</button>
@@ -9120,6 +9121,10 @@
                                 <i class="fa-solid fa-arrow-right editor-empty-arrow" aria-hidden="true"></i>
                             </button>
                         </div>
+                        <div id="recent-files" hidden>
+                            <header><strong data-doc-label="最近打开"></strong><button type="button" id="clear-recent" data-doc-label="清除最近记录"></button></header>
+                            <div id="recent-rows" class="doc-rows"></div>
+                        </div>
                     </section>
                 </div>
             </div>
@@ -9221,7 +9226,7 @@
             </div>
         </div>
     </div>
-    <div id="preview-container">渲染中...</div>
+    <div id="preview-container"><span id="preview-loading">渲染中...</span></div>
 </div>
 <div id="toolbar-link-panel" class="editor-toolbar-submenu" role="dialog" aria-labelledby="toolbar-link-title"><div id="toolbar-link-title" class="toolbar-panel-title">插入链接</div><form><label>显示文字<input name="label" aria-label="显示文字" autocomplete="off"></label><label>链接地址<input name="href" aria-label="链接地址" placeholder="https://" required autocomplete="off"></label><button type="submit" class="editor-toolbar-submenu-button">插入链接</button></form></div>
 <div id="text-color-panel" class="editor-toolbar-submenu text-color-panel" role="dialog" aria-label="文字颜色">
@@ -9510,6 +9515,8 @@
     <button id="attachment-menu-delete" data-menu-icon="&#xf2ed;" data-menu-style="regular" data-menu-group="2" data-menu-danger="true" type="button">删除</button>
 </div>
 <div id="editor-paste-copy-menu" class="attachment-context-menu">
+    <button type="button" id="new-attachment-file" data-doc-label="新建附件文件" data-menu-icon="&#xf15c;"></button>
+    <button type="button" id="new-attachment-folder" data-doc-label="新建附件文件夹" data-menu-icon="&#xf07b;"></button>
     <button id="editor-paste-copy-action" data-menu-icon="&#xf0ea;" data-menu-group="0" type="button">粘贴为附件副本</button>
 </div>
 <div id="editor-link-context-menu" class="attachment-context-menu">
@@ -9533,6 +9540,7 @@
     <button id="tab-menu-reveal-workspace" data-menu-icon="&#xf802;" data-menu-group="1" type="button">定位到目录树位置</button>
     <button id="tab-menu-close-others" data-menu-icon="&#xf00d;" data-menu-group="2" type="button">关闭其他标签页</button>
     <button id="tab-menu-export-html" data-menu-icon="&#xf1c9;" data-menu-style="regular" data-menu-group="3" type="button">导出为 HTML 单文件</button>
+    <button type="button" id="tab-export-markdown" data-menu-icon="&#xf15c;" data-menu-group="3" data-doc-label="导出为 Markdown"></button>
     <button id="tab-menu-export-pdf" data-menu-icon="&#xf1c1;" data-menu-style="regular" data-menu-group="3" type="button">导出为 PDF</button>
 </div>
 <div id="timeline-day-context-menu" class="attachment-context-menu">
@@ -9664,6 +9672,31 @@
     window.nodeRequire = require;
 </script>
 <script src="tomato-dial.js"></script>
+<dialog class="doc-dialog" id="quick-open" aria-labelledby="quick-title">
+    <header><strong id="quick-title" data-doc-label="快速打开"></strong><button type="button" data-dismiss>×</button></header>
+    <input type="search" id="quick-query" data-doc-placeholder="笔记名、拼音或路径" autocomplete="off" aria-controls="quick-results">
+    <div id="quick-results" class="doc-rows"></div><p id="quick-empty" data-doc-label="没有匹配的文档"></p>
+</dialog>
+<div id="doc-find" class="doc-dialog" hidden>
+    <div><input id="find-text" data-doc-placeholder="查找正文"><output id="match-count" aria-live="polite"></output>
+    <button id="find-prev" data-doc-title="上一处">↑</button><button id="find-next" data-doc-title="下一处">↓</button>
+    <button id="find-close" data-doc-title="关闭面板">×</button></div>
+    <div><input id="replace-text" data-doc-placeholder="替换为">
+    <button id="replace-one" data-doc-label="替换"></button><button id="replace-all" data-doc-label="全部替换"></button></div>
+    <label><input type="checkbox" id="find-case"> <span data-doc-label="区分大小写"></span></label>
+</div>
+<div id="writing-status"><span id="writing-count"></span><button id="focus-exit" data-doc-label="退出专注"></button></div>
+<dialog class="doc-dialog" id="new-attachment">
+    <form><header><strong id="attachment-kind"></strong><button type="button" data-dismiss>×</button></header>
+    <div><input required id="attachment-name" data-doc-placeholder="输入名称"><button type="submit" data-doc-label="新建"></button></div></form>
+</dialog>
+<dialog class="doc-dialog" id="disk-compare">
+    <header><strong data-doc-label="比较磁盘版本"></strong><button type="button" data-dismiss>×</button></header>
+    <section><label><span data-doc-label="当前版本"></span><textarea readonly id="current-source"></textarea></label>
+    <label><span data-doc-label="磁盘版本"></span><textarea readonly id="disk-source"></textarea></label></section>
+    <button id="keep-both" data-doc-label="保留两份"></button>
+</dialog>
 <script src="renderer.js"></script>
+<script src="document-ui.js"></script>
 </body>
 </html>

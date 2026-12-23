@@ -35,7 +35,7 @@ function initTopChrome({ ipcRenderer, openMenu, closeMenus, runAction, getEditor
     const buttons = groups.map(group => group.querySelector('.app-menu-button'));
     let savedFocus = null;
     let maximized = false;
-    const shortcuts = { new: 'Ctrl+N', open: 'Ctrl+O', openFolder: 'Ctrl+Shift+O', closeFolder: 'Ctrl+Shift+W', importMarkdownFolder: 'Ctrl+Alt+I', save: 'Ctrl+S', saveAs: 'Ctrl+Shift+S', exportHtml: 'Ctrl+Alt+E', settings: 'Ctrl+,', undo: 'Ctrl+Z', redo: 'Ctrl+Shift+Z', cut: 'Ctrl+X', copy: 'Ctrl+C', paste: 'Ctrl+V', pasteAttachmentCopy: 'Ctrl+Shift+V', selectAll: 'Ctrl+A' };
+    const shortcuts = { quickOpen: 'Ctrl+P', reopenClosed: 'Ctrl+Shift+T', findReplace: 'Ctrl+Alt+F', focusWriting: 'Ctrl+Shift+D', new: 'Ctrl+N', open: 'Ctrl+O', openFolder: 'Ctrl+Shift+O', closeFolder: 'Ctrl+Shift+W', importMarkdownFolder: 'Ctrl+Alt+I', save: 'Ctrl+S', saveAs: 'Ctrl+Shift+S', exportHtml: 'Ctrl+Alt+E', settings: 'Ctrl+,', undo: 'Ctrl+Z', redo: 'Ctrl+Shift+Z', cut: 'Ctrl+X', copy: 'Ctrl+C', paste: 'Ctrl+V', pasteAttachmentCopy: 'Ctrl+Shift+V', selectAll: 'Ctrl+A' };
     for (const item of bar.querySelectorAll('.app-menu-item')) {
         item.setAttribute('role', 'menuitem');
         item.tabIndex = -1;
@@ -74,7 +74,7 @@ function initTopChrome({ ipcRenderer, openMenu, closeMenus, runAction, getEditor
             if (action === 'undo') item.disabled = !state.hasTab || !state.canUndo;
             else if (action === 'redo') item.disabled = !state.hasTab || !state.canRedo;
             else if (action === 'closeFolder') item.disabled = !state.hasWorkspace;
-            else if (['save', 'saveAs', 'exportHtml', 'exportPdf', 'pasteAttachmentCopy'].includes(action)) item.disabled = !state.hasTab;
+            else if (['save', 'saveAs', 'exportHtml', 'exportPdf', 'exportMarkdown', 'compareDisk', 'findReplace', 'focusWriting', 'pasteAttachmentCopy'].includes(action)) item.disabled = !state.hasTab;
             else if (['cut', 'copy'].includes(action)) {
                 const inputSelected = savedFocus && typeof savedFocus.start === 'number' && savedFocus.start !== savedFocus.end;
                 item.disabled = !inputSelected && !(selection && !selection.empty) && !String(window.getSelection());

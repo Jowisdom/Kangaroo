@@ -158,7 +158,16 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
           [Kangaroo 官网和下载指南](https://jowisdom.github.io/Kangaroo/#get)
 
-          在本地文件夹中管理笔记、图片和附件。支持 Markdown 所见即所得编辑、PDF 预览、拼音搜索、日历与待办。
+          跨平台版与原生 Mac 版统一使用 4.0.0 版本号。可直接沿用原有工作空间。请避免同时编辑同一份文档。
+
+          - 快速打开、最近文档、关闭标签恢复、查找替换和专注写作
+          - 搜索未打开的 Markdown，导出正文和本地资源，新建附件和文件夹
+          - 比较磁盘版本、保留两份、未命名草稿恢复和图片回收
+          - 今天视图独立显示逾期事项，大纲悬停预览，中英文界面联动
+
+          [English website](https://jowisdom.github.io/Kangaroo/en/#get) · Quick Open, find and replace, focus mode, offline Markdown search, export with assets, recoverable untitled drafts and side-by-side comparison with disk. Use Ctrl+P, Ctrl+Alt+F and Ctrl+Shift+D. On Mac use Command and Option.
+
+          The macOS builds lack Developer ID signing and notarization. Windows installers are unsigned. Verify downloads with SHA256SUMS.txt.
 
           | 平台 | 安装包 |
           | --- | --- |

@@ -53,6 +53,7 @@ app.whenReady().then(async () => {
         const fixturePath = process.env.KANGAROO_TEXTBUNDLE_FIXTURE || '';
         const result = await window.webContents.executeJavaScript(String.raw`(async () => {
             const assert = nodeRequire('assert/strict');
+            await ipcRenderer.invoke('settings:setLanguage', 'zh');
             const crypto = nodeRequire('crypto');
             const Buffer = nodeRequire('buffer').Buffer;
             const testRoot = ${JSON.stringify(temporaryRoot)};

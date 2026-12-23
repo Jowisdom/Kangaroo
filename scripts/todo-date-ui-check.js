@@ -31,6 +31,7 @@ app.whenReady().then(async () => {
             const assert = nodeRequire('assert/strict');
             const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
             await wait(1000);
+            await ipcRenderer.invoke('settings:setLanguage', 'zh');
             workspaceRootPath = ${JSON.stringify(path.join(temp, 'workspace'))};
             fs.mkdirSync(workspaceRootPath, { recursive: true });
             workspaceTodoWorkerDisabled = true;
@@ -68,6 +69,8 @@ app.whenReady().then(async () => {
             button('today').click(); await wait(70);
             assert.ok(button('today').textContent.endsWith('2'));
             assert.ok(button('overdue').textContent.endsWith('1'));
+            assert.ok(document.querySelector('.todo-date-section[data-section-key="overdue"]'));
+            assert.ok(list().includes('已逾期'), 'Today separates overdue tasks without counting them twice');
             assert.ok(button('upcoming').textContent.endsWith('1'));
             assert.ok(button('later').textContent.endsWith('1'));
             assert.ok(button('unscheduled').textContent.endsWith('1'));
@@ -78,6 +81,18 @@ app.whenReady().then(async () => {
             assert.ok(document.querySelector('.todo-date-heading')?.textContent.includes('2'), 'The task card shows the selected category and count');
             assert.ok(document.querySelector('.todo-date-meta i'), 'Task metadata has a document or calendar icon');
             assert.ok(document.querySelector('#todo-container .todo-date-meta')?.textContent.includes(day(3)), 'Deadline is visible without affecting the grouping');
+            document.querySelector('.todo-today-add').click();
+            document.querySelector('.todo-today-form input').value = '我的草稿 $&';
+            for (const language of ['en', 'zh']) {
+                await ipcRenderer.invoke('settings:setLanguage', language);
+                const expected = language === 'en' ? 'Today' : '今天';
+                for (let i = 0; i < 100 && !button('today').textContent.includes(expected); i++) await wait(20);
+                assert.equal(button('today').querySelector('.todo-date-filter-name').textContent, expected);
+                assert.equal(document.querySelector('#todo-container .todo-source-icon').title, language === 'en' ? 'Diary todo' : '日记待办');
+                assert.equal(document.querySelector('.todo-today-form:not([hidden]) input').value, '我的草稿 $&');
+                assert.ok(list().includes('今天跨天'));
+            }
+            document.querySelector('.todo-today-form button[type="button"]').click();
             const stableItem = Array.from(document.querySelectorAll('#todo-container .todo-item')).find(item => item.textContent.includes('今天跨天'));
             const currentRows = getWorkspaceTodoEntries();
             const modifiedRows = currentRows.map(row => row.text === '今天跨天' ? { ...row, checked: true } : row);

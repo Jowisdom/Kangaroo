@@ -1755,7 +1755,7 @@ function openInlineTaskDatePicker(editor, taskId, anchor, triggerPos = null) {
     popup.className = 'inline-task-calendar';
     popup.contentEditable = 'false';
     popup.setAttribute('role', 'dialog');
-    popup.setAttribute('aria-label', '选择待办日期');
+    popup.setAttribute('aria-label', wt('选择待办日期'));
     document.body.appendChild(popup);
     const rect = anchor;
     let closed = false;
@@ -1772,21 +1772,21 @@ function openInlineTaskDatePicker(editor, taskId, anchor, triggerPos = null) {
         }
         close();
         try {
-            if (typeof window.kangarooScheduleInlineTodo !== 'function') throw new Error('无法安排待办');
+            if (typeof window.kangarooScheduleInlineTodo !== 'function') throw new Error(wt('无法安排待办'));
             await window.kangarooScheduleInlineTodo(taskId, date, editor, sourcePath);
-        } catch (error) { window.alert(error.message || '无法保存待办安排'); }
+        } catch (error) { window.alert(error.message || wt('无法保存待办安排')); }
     };
     const render = () => {
         popup.replaceChildren();
         const make = (label, fn, className = '') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = className; b.addEventListener('click', fn); return b; };
         const header = document.createElement('div'); header.className = 'inline-task-calendar-header';
-        header.append(make('‹', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1, 12); render(); }, 'month-nav'), document.createTextNode(`${month.getFullYear()}年${month.getMonth() + 1}月`), make('›', () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1, 12); render(); }, 'month-nav'));
+        header.append(make('‹', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1, 12); render(); }, 'month-nav'), document.createTextNode(month.toLocaleDateString(getWysiwygI18n().language, { year: 'numeric', month: 'long' })), make('›', () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1, 12); render(); }, 'month-nav'));
         const shortcuts = document.createElement('div'); shortcuts.className = 'inline-task-calendar-shortcuts';
         const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
-        shortcuts.append(make('今天', () => choose(localTaskDate(new Date()))), make('明天', () => choose(localTaskDate(tomorrow))));
-        if (old && window.kangarooCanClearInlineTodo?.(sourcePath) !== false) shortcuts.append(make('清除日期', () => choose(null)));
+        shortcuts.append(make(wt('今天'), () => choose(localTaskDate(new Date()))), make(wt('明天'), () => choose(localTaskDate(tomorrow))));
+        if (old && window.kangarooCanClearInlineTodo?.(sourcePath) !== false) shortcuts.append(make(wt('清除日期'), () => choose(null)));
         const grid = document.createElement('div'); grid.className = 'inline-task-calendar-grid';
-        ['日', '一', '二', '三', '四', '五', '六'].forEach(day => { const label = document.createElement('span'); label.textContent = day; grid.append(label); });
+        ['日', '一', '二', '三', '四', '五', '六'].forEach(day => { const label = document.createElement('span'); label.textContent = wt(day); grid.append(label); });
         const first = new Date(month.getFullYear(), month.getMonth(), 1, 12);
         for (let i = 0; i < first.getDay(); i++) grid.append(document.createElement('span'));
         const count = new Date(month.getFullYear(), month.getMonth() + 1, 0, 12).getDate();
@@ -1832,7 +1832,7 @@ const KangarooTaskDateInput = Extension.create({
                         button.className = 'inline-task-date';
                         button.contentEditable = 'false';
                         button.textContent = label;
-                        button.setAttribute('aria-label', '修改待办日期');
+                        button.setAttribute('aria-label', wt('修改待办日期'));
                         button.addEventListener('mousedown', event => event.preventDefault());
                         button.addEventListener('click', () => {
                             if (!this.editor.isEditable) return;
@@ -2687,6 +2687,8 @@ const ResizableImage = Image.extend({
 
                 if (!resolvedSrc) return;
 
+                el.loading = /^https?:\/\//i.test(resolvedSrc) ? 'lazy' : 'eager';
+                el.referrerPolicy = 'no-referrer';
                 el.setAttribute('src', resolvedSrc);
                 el.src = resolvedSrc;
             };
@@ -3135,7 +3137,7 @@ const KangarooAttachment = TiptapNode.create({
                             class: 'kangaroo-video-player-fallback',
                             'aria-hidden': 'true',
                             'data-kangaroo-video-player-fallback': ''
-                        }, hasPlayableSource ? '' : '视频无法预览']
+                        }, hasPlayableSource ? '' : wt('视频无法预览')]
                     ]
                 ]
             ];
@@ -3403,7 +3405,7 @@ const KangarooAttachment = TiptapNode.create({
                     videoPlayer.setAttribute('title', displayLabel || displayMeta.badge || '');
                     videoPlayerShell.dataset.kangarooVideoAvailable = hasSource ? '1' : '0';
                     videoPlayerShell.dataset.kangarooVideoMissing = hasSource ? '0' : '1';
-                    videoPlayerFallback.textContent = hasSource ? '' : '视频无法预览';
+                    videoPlayerFallback.textContent = hasSource ? '' : wt('视频无法预览');
                     if (hasSource) {
                         if (videoPlayer.dataset.kangarooVideoSrc !== sourceUrl) {
                             videoPlayer.dataset.kangarooVideoSrc = sourceUrl;
@@ -3832,7 +3834,7 @@ const KangarooVideo = TiptapNode.create({
                         class: 'kangaroo-video-player-fallback',
                         'aria-hidden': 'true',
                         'data-kangaroo-video-player-fallback': ''
-                    }, hasPlayableSource ? '' : '视频无法预览']
+                    }, hasPlayableSource ? '' : wt('视频无法预览')]
                 ],
             ]
         ];
@@ -4001,7 +4003,7 @@ const KangarooVideo = TiptapNode.create({
                             // Ignore load failures.
                         }
                     }
-                    playerFallback.textContent = '视频无法预览';
+                    playerFallback.textContent = wt('视频无法预览');
                     playerShell.dataset.kangarooVideoAvailable = '0';
                     playerShell.dataset.kangarooVideoMissing = '1';
                 }
@@ -9440,6 +9442,14 @@ class KangarooWysiwygEditor {
         });
 
         for (const entry of candidates.sort((a, b) => b.from - a.from)) {
+            // Markdown tables support inline links, but cannot round-trip a
+            // block PDF preview. Keep its original label and href in the cell.
+            const location = tr.doc.resolve(entry.from);
+            let insideTable = false;
+            for (let level = location.depth; level > 0; level--) {
+                if (location.node(level).type.name === 'table') { insideTable = true; break; }
+            }
+            if (insideTable) continue;
             const pdf = this.editor.state.schema.nodes.kangarooPdf.create(entry.attrs);
             if (tr.doc.nodeAt(entry.from)?.type.name === 'kangarooAttachment') {
                 tr = tr.replaceWith(entry.from, entry.to, pdf);
@@ -10216,7 +10226,7 @@ class KangarooWysiwygEditor {
                     const hasSource = Boolean(nextSource);
                     playerShell.dataset.kangarooVideoAvailable = hasSource ? '1' : '0';
                     playerShell.dataset.kangarooVideoMissing = hasSource ? '0' : '1';
-                    fallback.textContent = hasSource ? '' : '视频无法预览';
+                    fallback.textContent = hasSource ? '' : wt('视频无法预览');
                     player.setAttribute('title', nextLabel || displayMeta.badge || '');
                     if (hasSource) {
                         if (player.getAttribute('src') !== nextSource) {
@@ -10272,6 +10282,18 @@ class KangarooWysiwygEditor {
         }
 
         const apply = () => {
+            if (force) {
+                for (const button of this.root.querySelectorAll('.inline-task-date')) {
+                    button.setAttribute('aria-label', wt('修改待办日期'));
+                }
+                const openLabel = `${wt('打开')} ↗`;
+                for (const button of this.root.querySelectorAll('button.kangaroo-file-card-footer-action')) {
+                    if (button.textContent !== openLabel) button.textContent = openLabel;
+                }
+                for (const fallback of this.root.querySelectorAll('[data-kangaroo-video-player-fallback]')) {
+                    if (fallback.textContent && fallback.textContent !== wt('视频无法预览')) fallback.textContent = wt('视频无法预览');
+                }
+            }
             const links = Array.from(this.root.querySelectorAll('a[href]'));
             for (const link of links) {
                 const href = String(link.getAttribute('href') || '');
@@ -10293,7 +10315,7 @@ class KangarooWysiwygEditor {
                 }
                 link.setAttribute('data-link-kind', displayMeta.kind || 'link');
                 link.setAttribute('data-link-icon', displayMeta.icon || '↗');
-                link.setAttribute('data-link-badge', displayMeta.badge || '链接');
+                link.setAttribute('data-link-badge', displayMeta.badge || wt('链接'));
                 link.setAttribute('title', displayMeta.title || href || '');
             }
 
@@ -14448,7 +14470,7 @@ async function renderPdfPreviewBitmap(src, widthHint = 560) {
             const page = await pdfDocument.getPage(1);
             const operatorList = await page.getOperatorList();
             if (!operatorList?.fnArray?.length) {
-                throw new Error('PDF 第一页没有可渲染内容。');
+                throw new Error(wt('PDF 第一页没有可渲染内容。'));
             }
             const baseViewport = page.getViewport({ scale: 1 });
             const naturalWidth = Math.max(baseViewport.width, 1);

@@ -11,6 +11,16 @@ const { createI18n, normalizeLanguage, DEFAULT_LANGUAGE } = require('./i18n');
 const { commitBundleFiles } = require('./bundle-storage');
 const { inspectBundleInput } = require('./bundle-input-validation');
 
+// An isolated profile keeps a failed session from being restored or overwritten.
+if (process.argv.includes('--safe-mode')) {
+    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kangaroo-safe-'));
+    app.setPath('userData', profile);
+    app.setPath('sessionData', profile);
+    app.once('quit', () => {
+        try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* locked Chromium cache */ }
+    });
+}
+
 const STARTUP_LOG_PATH = path.join(os.tmpdir(), 'kangaroo-startup.log');
 const APP_NAME = 'Kangaroo';
 const DEFAULT_BUNDLE_EXTENSION = '.kangaroo';
@@ -27,17 +37,21 @@ let mainI18n = createI18n(appSettings.language);
 let calendarTray = null;
 const calendarNotifications = new Set();
 
+function updateCalendarTrayLabels() {
+    calendarTray.setToolTip(`Kangaroo · ${mainI18n.t('后台提醒')}`);
+    calendarTray.setContextMenu(Menu.buildFromTemplate([
+        { label: mainI18n.t('打开 Kangaroo'), click: () => { const win = createWindow(); win.show(); win.focus(); } },
+        { label: mainI18n.t('退出 Kangaroo'), click: () => app.quit() }
+    ]));
+}
+
 function ensureCalendarTray() {
     if (calendarTray) return true;
     try {
         const icon = nativeImage.createFromPath(path.join(__dirname, 'build', 'kangarooicon.png')).resize({ width: 16, height: 16 });
         if (icon.isEmpty()) return false;
         calendarTray = new Tray(icon);
-        calendarTray.setToolTip('Kangaroo · 后台提醒');
-        calendarTray.setContextMenu(Menu.buildFromTemplate([
-            { label: '打开 Kangaroo', click: () => { const win = createWindow(); win.show(); win.focus(); } },
-            { label: '退出 Kangaroo', click: () => app.quit() }
-        ]));
+        updateCalendarTrayLabels();
         calendarTray.on('click', () => { const win = createWindow(); win.show(); win.focus(); });
         return true;
     } catch (error) {
@@ -129,6 +143,7 @@ function setAppLanguage(language, { persist = true } = {}) {
     }
 
     buildAppMenu();
+    if (calendarTray) updateCalendarTrayLabels();
     for (const win of BrowserWindow.getAllWindows()) {
         if (win && !win.isDestroyed()) {
             win.webContents.send('app-language-changed', normalized);
@@ -284,19 +299,24 @@ function buildAppMenu() {
         label: t('File'),
         submenu: [
             { label: t('新建'), accelerator: menuAccelerator('Ctrl+N'), click: () => sendMenuAction('new') },
+            { label: t('快速打开'), accelerator: menuAccelerator('Ctrl+P'), click: () => sendMenuAction('quickOpen') },
+            { label: t('重新打开关闭的标签页'), accelerator: menuAccelerator('Ctrl+Shift+T'), click: () => sendMenuAction('reopenClosed') },
+            { label: t('清除最近记录'), click: () => sendMenuAction('clearRecent') },
             { label: t('打开'), accelerator: menuAccelerator('Ctrl+O'), click: () => sendMenuAction('open') },
             { label: t('打开文件夹'), accelerator: menuAccelerator('Ctrl+Shift+O'), click: () => sendMenuAction('openFolder') },
             { label: t('关闭文件夹'), accelerator: menuAccelerator('Ctrl+Shift+W'), click: () => sendMenuAction('closeFolder') },
             { label: t('导入 Markdown 文件夹'), accelerator: menuAccelerator('Ctrl+Alt+I'), click: () => sendMenuAction('importMarkdownFolder') },
-            { label: t('导入 textbundle'), click: () => sendMenuAction('importTextBundleFolder') },
+            { label: t('导入 TextBundle'), click: () => sendMenuAction('importTextBundleFolder') },
             { type: 'separator' },
             { label: t('保存'), accelerator: menuAccelerator('Ctrl+S'), click: () => sendMenuAction('save') },
+            { label: t('比较磁盘版本'), click: () => sendMenuAction('compareDisk') },
             { label: t('另存为'), accelerator: menuAccelerator('Ctrl+Shift+S'), click: () => sendMenuAction('saveAs') },
             { type: 'separator' },
             {
                 label: t('导出'),
                 submenu: [
                     { label: t('导出为 HTML 单文件'), accelerator: menuAccelerator('Ctrl+Alt+E'), click: () => sendMenuAction('exportHtml') },
+                    { label: t('导出为 Markdown'), click: () => sendMenuAction('exportMarkdown') },
                     { label: t('导出为 PDF'), click: () => sendMenuAction('exportPdf') }
                 ]
             },
@@ -309,6 +329,8 @@ function buildAppMenu() {
         label: t('Edit'),
         submenu: [
             { label: t('撤销'), accelerator: menuAccelerator('Ctrl+Z'), click: () => sendMenuAction('undo') },
+            { label: t('查找与替换'), accelerator: menuAccelerator('Ctrl+Alt+F'), click: () => sendMenuAction('findReplace') },
+            { label: t('专注写作'), accelerator: menuAccelerator('Ctrl+Shift+D'), click: () => sendMenuAction('focusWriting') },
             { label: t('重做'), accelerator: menuAccelerator('Ctrl+Shift+Z'), click: () => sendMenuAction('redo') },
             { type: 'separator' },
             { role: 'cut', label: t('剪切') },
@@ -1096,7 +1118,7 @@ ipcMain.handle('dialog:renameAttachmentPath', async (event, options = {}) => {
 ipcMain.handle('dialog:createBundle', async (_, options = {}) => {
     const ownerWindow = BrowserWindow.getFocusedWindow() || mainWindow || undefined;
     const { canceled, filePath } = await dialog.showSaveDialog(ownerWindow, {
-        title: mainI18n.t('新建 Kangaroo bundle'),
+        title: mainI18n.t('新建 Kangaroo 文档'),
         defaultPath: options.defaultPath || `${mainI18n.t('未命名文档')}${DEFAULT_BUNDLE_EXTENSION}`,
         buttonLabel: mainI18n.t('创建'),
         filters: [
@@ -1112,7 +1134,7 @@ ipcMain.handle('dialog:createBundle', async (_, options = {}) => {
 ipcMain.handle('dialog:saveBundleAs', async (_, options = {}) => {
     const ownerWindow = BrowserWindow.getFocusedWindow() || mainWindow || undefined;
     const { canceled, filePath } = await dialog.showSaveDialog(ownerWindow, {
-        title: mainI18n.t('另存为 Kangaroo bundle'),
+        title: mainI18n.t('另存为 Kangaroo 文档'),
         defaultPath: options.defaultPath || `${mainI18n.t('未命名文档')}${DEFAULT_BUNDLE_EXTENSION}`,
         buttonLabel: mainI18n.t('保存'),
         filters: [
@@ -1249,7 +1271,7 @@ ipcMain.handle('dialog:confirmUnsavedChanges', async (_, options = {}) => {
 
 ipcMain.handle('dialog:confirmDeleteAttachmentEntry', async (_, options = {}) => {
     const {
-        entryName = '该附件',
+        entryName = mainI18n.t('该附件'),
         isDirectory = false,
         hasReference = false
     } = options;
@@ -1283,7 +1305,7 @@ ipcMain.handle('dialog:confirmDeleteAttachmentEntry', async (_, options = {}) =>
         buttons,
         defaultId: hasReference ? 0 : 1,
         cancelId: buttons.length - 1,
-        title: `${mainI18n.t('删除附件')}${entryLabel}`,
+        title: mainI18n.t(isDirectory ? '删除附件文件夹' : '删除附件文件'),
         message,
         detail,
         noLink: true
@@ -1297,7 +1319,7 @@ ipcMain.handle('dialog:confirmDeleteAttachmentEntry', async (_, options = {}) =>
 });
 
 ipcMain.handle('dialog:confirmDeleteWorkspaceEntry', async (_, options = {}) => {
-    const entryName = options.entryName || '这个项目';
+    const entryName = options.entryName || mainI18n.t('这个项目');
     const isFolder = Boolean(options.isFolder);
     const buttons = [isFolder ? mainI18n.t('删除文件夹') : mainI18n.t('删除文档'), mainI18n.t('取消')];
 
@@ -1327,7 +1349,7 @@ ipcMain.handle('calendar:setBackground', (_event, enabled) => {
 });
 ipcMain.handle('calendar:notify', (_event, payload = {}) => {
     if (!Notification.isSupported()) return false;
-    const notification = new Notification({ title: String(payload.title || '待办提醒').slice(0, 150), body: String(payload.body || '').slice(0, 500) });
+    const notification = new Notification({ title: String(payload.title || mainI18n.t('待办提醒')).slice(0, 150), body: String(payload.body || '').slice(0, 500) });
     calendarNotifications.add(notification);
     notification.on('close', () => calendarNotifications.delete(notification));
     notification.on('click', () => {
@@ -1342,7 +1364,7 @@ ipcMain.handle('calendar:notify', (_event, payload = {}) => {
 
 function getWorkspaceTodoWorkerScriptPath() {
     const appPath = app.getAppPath();
-    const packedPath = path.join(appPath, 'workspace-todo-worker.js');
+    const packedPath = path.join(__dirname, 'workspace-todo-worker.js');
     if (app.isPackaged && appPath.endsWith('.asar')) {
         const unpackedPath = path.join(path.dirname(appPath), 'app.asar.unpacked', 'workspace-todo-worker.js');
         if (fs.existsSync(unpackedPath)) {

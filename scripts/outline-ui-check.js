@@ -143,6 +143,10 @@ app.whenReady().then(async () => {
             assert.equal(getComputedStyle(document.getElementById('outline-panel')).opacity, '1', 'Headings remain visible even at zero background opacity');
             assert.equal(getComputedStyle(panel).backdropFilter, 'blur(18px)', 'Blur remains at low opacity');
             closeSettingsModal();
+            mini.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+            assert.equal(mini.getAttribute('aria-expanded'), 'true');
+            document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            assert.equal(mini.getAttribute('aria-expanded'), 'false');
             await wait(250);
             assert.match(getComputedStyle(panel).backgroundColor, /0\.82\)/, 'Cancel restores saved panel opacity');
             openSettingsModal(); setSettingsTab('outline');
@@ -158,6 +162,10 @@ app.whenReady().then(async () => {
             resetLayoutSettings();
             assert.deepEqual(loadOutlineSettings(), { opacity: 82, height: 100, lineLength: 100 }, 'Reset restores outline defaults');
             closeSettingsModal();
+            mini.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+            assert.equal(mini.getAttribute('aria-expanded'), 'true');
+            document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            assert.equal(mini.getAttribute('aria-expanded'), 'false');
         })()`);
         const screenshot = path.join(temp, 'outline.png');
         fs.writeFileSync(screenshot, (await window.webContents.capturePage()).toPNG());

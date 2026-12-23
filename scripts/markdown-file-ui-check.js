@@ -46,6 +46,7 @@ app.whenReady().then(async () => {
             const file = path.join(source, markdownFile);
             const original = fs.readFileSync(file, 'utf8');
             const firstImage = /!\[[^\]]*\]\(([^)]+)\)/.exec(original)[1];
+            window.alert = message => { throw new Error(message); };
             await waitForEditorReady();
             assert.equal(await openBundleFromExternalPath(source, { skipConfirm: true }), true);
             const tab = getActiveTab();

@@ -28,13 +28,13 @@ function fromCalendarDates(start, end, allDay, old = {}) {
         allDay
     });
 }
-function toCalendarEvent(todo) {
+function toCalendarEvent(todo, emptyTitle = '（空的待办）') {
     const schedule = model.parseCalendarSchedule(todo.calendar);
     if (!schedule) return null;
     const color = schedule.color || model.calendarColorForIdentity(todo.stableId || `${todo.bundlePath}::${todo.kindIndex}`);
     return {
         id: `${todo.bundlePath}::${todo.stableId || todo.kindIndex}`,
-        title: todo.text || '（空的待办）',
+        title: todo.text || emptyTitle,
         start: schedule.allDay ? schedule.startDate : `${schedule.startDate}T${schedule.startTime}:00`,
         end: schedule.allDay ? model.addCalendarDays(schedule.endDate, 1) : `${schedule.endDate}T${schedule.endTime}:00`,
         allDay: schedule.allDay,
@@ -50,15 +50,17 @@ function mountCalendarWorkspace(api) {
     const root = document.getElementById('calendar-workspace');
     const openButton = document.getElementById('sidebar-tab-calendar');
     if (!root || !openButton) return null;
+    const { t, translateText } = api;
+    const monthTitle = date => date.toLocaleDateString(api.language, { year: 'numeric', month: 'long' });
     root.innerHTML = `<div class="calendar-toolbar">
       <button type="button" class="calendar-nav-button" data-action="back" title="返回编辑器" aria-label="返回编辑器"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <button type="button" data-action="today">今天</button>
       <button type="button" class="calendar-nav-button" data-action="previous" title="上一个时间段" aria-label="上一个时间段"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
       <button type="button" class="calendar-nav-button" data-action="next" title="下一个时间段" aria-label="下一个时间段"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
       <button type="button" class="calendar-title" data-action="jump" aria-label="选择年份和月份" aria-expanded="false"></button>
-      <button type="button" data-view="timeGridDay">日</button>
-      <button type="button" data-view="timeGridWeek">周</button>
-      <button type="button" data-view="dayGridMonth">月</button>
+      <button type="button" data-view="timeGridDay">日视图</button>
+      <button type="button" data-view="timeGridWeek">周视图</button>
+      <button type="button" data-view="dayGridMonth">月视图</button>
       <button type="button" data-action="undo" title="撤销上一次安排" disabled>撤销</button>
       <button type="button" data-action="reminders" title="查看待办提醒">提醒</button>
       <button type="button" data-action="background" title="开启后关闭窗口时保留后台运行；完全退出后不再提醒">后台：关</button>
@@ -66,7 +68,7 @@ function mountCalendarWorkspace(api) {
     </div><div class="calendar-jump" hidden><form class="calendar-jump-form"><label>年<input name="year" type="number" min="1" max="9999" required></label><label>月<select name="month">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1} 月</option>`).join('')}</select></label><button type="submit">跳转</button></form></div><div class="calendar-stage"></div>
     <dialog id="calendar-todo-dialog" class="calendar-dialog" aria-labelledby="calendar-todo-title"><form method="dialog">
       <header class="calendar-dialog-header"><span class="calendar-dialog-header-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span><div><h2 id="calendar-todo-title">待办安排</h2><p>在日历中创建和管理你的待办事项</p></div><i class="fa-regular fa-calendar-check calendar-dialog-header-art" aria-hidden="true"></i><button type="button" class="calendar-dialog-close" data-dialog="close" aria-label="关闭"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
-      <label><span class="calendar-field-label"><i class="fa-regular fa-file-lines" aria-hidden="true"></i>标题</span><input name="title" required maxlength="500" autocomplete="off"></label>
+      <label><span class="calendar-field-label"><i class="fa-regular fa-file-lines" aria-hidden="true"></i>待办标题</span><input name="title" required maxlength="500" autocomplete="off"></label>
       <label class="calendar-check"><input type="checkbox" name="allDay"> 全天</label>
       <div class="calendar-fields"><label><span class="calendar-field-label"><i class="fa-regular fa-calendar" aria-hidden="true"></i>开始日期</span><input type="date" name="startDate" required></label><label><span class="calendar-field-label"><i class="fa-regular fa-clock" aria-hidden="true"></i>开始时间</span><input type="text" name="startTime" inputmode="numeric" placeholder="HH:mm" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="请输入 00:00 至 23:59" required></label></div>
       <div class="calendar-fields"><label><span class="calendar-field-label"><i class="fa-regular fa-calendar" aria-hidden="true"></i>结束日期</span><input type="date" name="endDate" required></label><label><span class="calendar-field-label"><i class="fa-regular fa-clock" aria-hidden="true"></i>结束时间</span><input type="text" name="endTime" inputmode="numeric" placeholder="HH:mm" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="请输入 00:00 至 23:59" required></label></div>
@@ -78,6 +80,20 @@ function mountCalendarWorkspace(api) {
       <div class="calendar-error" role="alert"></div>
       <div class="calendar-dialog-actions"><div class="calendar-secondary-actions"><button type="button" data-dialog="project"><i class="fa-regular fa-file-lines" aria-hidden="true"></i><span>转为待办项目文档</span></button><button type="button" data-dialog="open"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i><span>打开原文</span></button><button type="button" data-dialog="locate-calendar"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>跳转到日历</span></button><button type="button" data-dialog="clear"><i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i><span>清除安排</span></button></div><div class="calendar-primary-actions"><button type="button" data-dialog="delete" class="calendar-delete"><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>删除待办</span></button><button type="button" data-dialog="cancel">取消</button><button class="calendar-primary" type="submit">确定</button></div></div>
     </form></dialog><dialog class="calendar-dialog calendar-reminder-dialog"><form method="dialog"><h2>待办提醒</h2><div class="calendar-reminder-list"></div><div class="calendar-dialog-actions"><button>关闭</button></div></form></dialog>`;
+    // Capture only the authored template, before user titles and events are inserted.
+    const labels = [];
+    for (const element of root.querySelectorAll('*')) {
+        for (const attribute of ['title', 'aria-label']) {
+            const key = element.getAttribute(attribute);
+            if (key && !key.startsWith('#')) labels.push(() => element.setAttribute(attribute, t(key)));
+        }
+        if (element.closest('.calendar-jump select')) continue;
+        for (const node of element.childNodes) {
+            if (node.nodeType !== 3 || !node.textContent.trim()) continue;
+            const key = node.textContent.trim();
+            labels.push(() => { node.textContent = t(key); });
+        }
+    }
     const stage = root.querySelector('.calendar-stage');
     const title = root.querySelector('.calendar-title');
     const jump = root.querySelector('.calendar-jump');
@@ -86,7 +102,16 @@ function mountCalendarWorkspace(api) {
     const dialog = root.querySelector('dialog');
     const form = dialog.querySelector('form');
     const fields = form.elements;
+    const locateButton = form.querySelector('[data-dialog="locate-calendar"]');
+    function updateLocateTitle() {
+        locateButton.title = t(locateButton.disabled ? '待办尚未安排日期' : '跳转到待办开始的日期');
+    }
     const errorNode = form.querySelector('.calendar-error');
+    let formError = '';
+    function showFormError(message) {
+        formError = message;
+        errorNode.textContent = translateText(message);
+    }
     const reminderDialog = root.querySelector('.calendar-reminder-dialog');
     const reminderList = root.querySelector('.calendar-reminder-list');
     const reminderButton = root.querySelector('[data-action="reminders"]');
@@ -117,7 +142,7 @@ function mountCalendarWorkspace(api) {
             if (!anchor) continue;
             const marker = document.createElement('span');
             marker.className = `calendar-diary-marker ${hasDiary ? 'has-diary' : 'no-diary'}`;
-            marker.title = hasDiary ? '双击打开日记' : '双击新建日记';
+            marker.title = t(hasDiary ? '双击打开日记' : '双击新建日记');
             marker.setAttribute('role', 'button');
             marker.tabIndex = 0;
             marker.setAttribute('aria-label', `${date} · ${marker.title}`);
@@ -213,15 +238,14 @@ function mountCalendarWorkspace(api) {
         fields.checked.disabled = !todo;
         fields.startTime.disabled = fields.endTime.disabled = fields.allDay.checked;
         form.querySelector('[data-dialog="open"]').hidden = !todo;
-        const locateButton = form.querySelector('[data-dialog="locate-calendar"]');
         locateButton.hidden = !todo;
         locateButton.disabled = !todo || !model.parseCalendarSchedule(todo.calendar);
-        locateButton.title = locateButton.disabled ? '待办尚未安排日期' : '跳转到待办开始的日期';
+        updateLocateTitle();
         form.querySelector('[data-dialog="clear"]').hidden = !todo;
         if (todo?.calendarInferredFromDiary) form.querySelector('[data-dialog="clear"]').hidden = true;
         form.querySelector('[data-dialog="delete"]').hidden = !todo;
         form.querySelector('[data-dialog="project"]').hidden = !todo;
-        errorNode.textContent = '';
+        showFormError('');
         dialog.showModal();
         fields.title.focus();
     }
@@ -252,8 +276,8 @@ function mountCalendarWorkspace(api) {
             color: fields.color.value
         });
         const nextTitle = fields.title.value.trim();
-        if (fields.reminder.value === 'custom' && fields.customReminder.value.trim() === '') { errorNode.textContent = '请输入提前提醒的分钟数。'; return; }
-        if (!nextTitle || !schedule) { errorNode.textContent = '请填写标题，并检查起止日期与时间。'; return; }
+        if (fields.reminder.value === 'custom' && fields.customReminder.value.trim() === '') { showFormError('请输入提前提醒的分钟数。'); return; }
+        if (!nextTitle || !schedule) { showFormError('请填写标题，并检查起止日期与时间。'); return; }
         busy = true;
         try {
             if (!editingTodo) {
@@ -268,7 +292,7 @@ function mountCalendarWorkspace(api) {
             }
             dialog.close();
             calendar.refetchEvents();
-        } catch (error) { errorNode.textContent = error?.message || String(error); }
+        } catch (error) { showFormError(error?.message || String(error)); }
         finally { busy = false; }
     });
     form.querySelector('[data-dialog="cancel"]').addEventListener('click', () => dialog.close());
@@ -281,7 +305,7 @@ function mountCalendarWorkspace(api) {
             await api.convertTodo(editingTodo);
             undo = null; undoButton.disabled = true;
             dialog.close(); if (active) calendar.refetchEvents();
-        } catch (error) { errorNode.textContent = error?.message || String(error); }
+        } catch (error) { showFormError(error?.message || String(error)); }
         finally { busy = false; }
     });
     form.querySelector('[data-dialog="delete"]').addEventListener('click', async () => {
@@ -292,7 +316,7 @@ function mountCalendarWorkspace(api) {
                 undo = null; undoButton.disabled = true;
                 dialog.close(); calendar.refetchEvents();
             }
-        } catch (error) { errorNode.textContent = error?.message || String(error); }
+        } catch (error) { showFormError(error?.message || String(error)); }
         finally { busy = false; }
     });
     form.querySelector('[data-dialog="open"]').addEventListener('click', async () => {
@@ -328,7 +352,7 @@ function mountCalendarWorkspace(api) {
             const identity = await api.schedule(editingTodo, null);
             setUndo({ ...editingTodo, ...identity, calendar: null }, previous, editingTodo.bundlePath);
             dialog.close(); calendar.refetchEvents();
-        } catch (error) { errorNode.textContent = error?.message || String(error); }
+        } catch (error) { showFormError(error?.message || String(error)); }
         finally { busy = false; }
     });
 
@@ -344,7 +368,7 @@ function mountCalendarWorkspace(api) {
         if (cell && scroller) scroller.scrollTop += cell.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset;
     }
     const calendar = new Calendar(stage, {
-        plugins: [dayGrid, timeGrid, interaction], locale: zhCN,
+        plugins: [dayGrid, timeGrid, interaction], locale: api.language === 'en' ? 'en' : zhCN,
         views: { calendarMonthFlow: { type: 'dayGrid', fixedWeekCount: false, visibleRange(date) {
             return { start: new Date(date.getFullYear(), date.getMonth() - 3, 1), end: new Date(date.getFullYear(), date.getMonth() + 4, 1) };
         } } },
@@ -352,7 +376,7 @@ function mountCalendarWorkspace(api) {
         initialDate: model.isDate(stored.date) ? stored.date : undefined,
         headerToolbar: false, height: '100%', nowIndicator: true, firstDay: 1,
         editable: true, eventResizableFromStart: true, droppable: true, selectable: true, selectMinDistance: 6,
-        snapDuration: '00:15:00', slotDuration: '00:30:00', allDayText: '全天', dayMaxEvents: true,
+        snapDuration: '00:15:00', slotDuration: '00:30:00', allDayText: t('全天'), dayMaxEvents: true,
         slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
         eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
         events: async (_info, success, failure) => {
@@ -360,7 +384,7 @@ function mountCalendarWorkspace(api) {
             try {
                 const todos = await api.list();
                 if (token !== refreshToken) return success([]);
-                success(todos.map(toCalendarEvent).filter(Boolean));
+                success(todos.map(todo => toCalendarEvent(todo, t('(空的待办)'))).filter(Boolean));
             } catch (error) { failure(error); api.reportError(error); }
         },
         datesSet(info) {
@@ -371,7 +395,7 @@ function mountCalendarWorkspace(api) {
             scheduleDiaryMarkers();
             if (info.view.type === 'calendarMonthFlow') {
                 monthVisibleDate = new Date(calendar.getDate());
-                title.textContent = `${monthVisibleDate.getFullYear()}年${monthVisibleDate.getMonth() + 1}月`;
+                title.textContent = monthTitle(monthVisibleDate);
                 monthRecenterPending = true;
                 window.requestAnimationFrame(() => {
                     if (calendar.view.type !== 'calendarMonthFlow') return;
@@ -406,7 +430,7 @@ function mountCalendarWorkspace(api) {
                 checkbox.type = 'checkbox';
                 checkbox.className = 'calendar-event-checkbox';
                 checkbox.checked = Boolean(todo.checked);
-                checkbox.setAttribute('aria-label', `${todo.checked ? '取消完成' : '完成'}：${todo.text || '待办'}`);
+                checkbox.setAttribute('aria-label', `${t(todo.checked ? '取消完成' : '完成')} · ${todo.text || t('待办')}`);
                 for (const type of ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'contextmenu']) checkbox.addEventListener(type, event => event.stopPropagation());
                 checkbox.addEventListener('change', async event => {
                     event.stopPropagation();
@@ -428,7 +452,7 @@ function mountCalendarWorkspace(api) {
             if (todo) {
                 const icon = document.createElement('i');
                 icon.className = `calendar-event-source ${todo.isDiaryTodo ? 'fa-solid fa-pen-nib' : 'fa-regular fa-file-lines'}`;
-                icon.title = todo.isDiaryTodo ? '日记待办' : '文档待办';
+                icon.title = t(todo.isDiaryTodo ? '日记待办' : '文档待办');
                 icon.setAttribute('aria-label', icon.title);
                 wrapper.appendChild(icon);
             }
@@ -507,7 +531,7 @@ function mountCalendarWorkspace(api) {
         const displayDate = new Date(middleYear, middleMonth - 1, middleDay + 3, 12);
         const previousMonth = monthVisibleDate && `${monthVisibleDate.getFullYear()}-${monthVisibleDate.getMonth()}`;
         monthVisibleDate = displayDate;
-        title.textContent = `${displayDate.getFullYear()}年${displayDate.getMonth() + 1}月`;
+        title.textContent = monthTitle(displayDate);
         if (previousMonth !== `${displayDate.getFullYear()}-${displayDate.getMonth()}`) {
             try { localStorage.setItem('kangaroo.calendar.view.v1', JSON.stringify({view:'dayGridMonth', date:localDate(displayDate)})); } catch { /* optional */ }
         }
@@ -568,7 +592,7 @@ function mountCalendarWorkspace(api) {
                     const end = new Date(`${schedule.endDate}T${schedule.endTime}:00`).getTime();
                     if (end > start) duration = { milliseconds: end - start };
                 }
-                return { title: todo.text || '待办', duration, extendedProps: { todo } };
+                return { title: todo.text || t('待办'), duration, extendedProps: { todo } };
             }
         });
     }
@@ -588,25 +612,25 @@ function mountCalendarWorkspace(api) {
         api.syncNavigation();
     }
     function updateBackgroundButton(enabled) {
-        backgroundButton.textContent = `后台：${enabled ? '开' : '关'}`;
+        backgroundButton.textContent = t(enabled ? '后台：开' : '后台：关');
         backgroundButton.classList.toggle('active', Boolean(enabled));
     }
     function updateReminderButton() {
         const count = api.getReminders().length;
-        reminderButton.textContent = count ? `提醒 ${count}` : '提醒';
+        reminderButton.textContent = count ? `${t('提醒')} ${count}` : t('提醒');
     }
     function showReminders() {
         reminderList.replaceChildren();
         const reminders = api.getReminders();
-        if (!reminders.length) { reminderList.textContent = '暂无待处理提醒。'; }
+        if (!reminders.length) { reminderList.textContent = t('暂无待处理提醒。'); }
         for (const reminder of reminders) {
             const row = document.createElement('div'); row.className = 'calendar-reminder-row';
-            const label = document.createElement('span'); label.textContent = reminder.todo.text || '待办';
-            const open = document.createElement('button'); open.type = 'button'; open.textContent = '打开';
+            const label = document.createElement('span'); label.textContent = reminder.todo.text || t('待办');
+            const open = document.createElement('button'); open.type = 'button'; open.textContent = t('打开');
             open.addEventListener('click', async () => { reminderDialog.close(); await close(); await api.openTodo(reminder.todo); });
-            const snooze = document.createElement('button'); snooze.type = 'button'; snooze.textContent = '10 分钟后';
+            const snooze = document.createElement('button'); snooze.type = 'button'; snooze.textContent = t('10 分钟后');
             snooze.addEventListener('click', () => { api.snoozeReminder(reminder.key, 10); showReminders(); });
-            const dismiss = document.createElement('button'); dismiss.type = 'button'; dismiss.textContent = '知道了';
+            const dismiss = document.createElement('button'); dismiss.type = 'button'; dismiss.textContent = t('知道了');
             dismiss.addEventListener('click', () => { api.dismissReminder(reminder.key); showReminders(); });
             row.append(label, open, snooze, dismiss); reminderList.appendChild(row);
         }
@@ -683,7 +707,33 @@ function mountCalendarWorkspace(api) {
             event.preventDefault(); calendar.next();
         }
     });
-    return { open, close, calendar, isOpen: () => active, openNewForDate(dateKey) {
+    let renderedLanguage;
+    function refreshLanguage() {
+        if (renderedLanguage === api.language) return;
+        for (const update of labels) update();
+        updateLocateTitle();
+        showFormError(formError);
+        for (const option of jumpForm.elements.month.options) {
+            const month = Number(option.value);
+            option.textContent = new Date(2024, month - 1, 1).toLocaleDateString(api.language, { month: 'short' });
+        }
+        updateBackgroundButton(backgroundButton.classList.contains('active'));
+        updateReminderButton();
+        if (renderedLanguage) {
+            calendar.batchRendering(() => {
+                calendar.setOption('locale', api.language === 'en' ? 'en' : zhCN);
+                calendar.setOption('allDayText', t('全天'));
+            });
+            if (active) {
+                calendar.refetchEvents();
+                scheduleDiaryMarkers();
+            }
+            if (reminderDialog.open) showReminders();
+        }
+        renderedLanguage = api.language;
+    }
+    refreshLanguage();
+    return { open, close, calendar, refreshLanguage, isOpen: () => active, openNewForDate(dateKey) {
         if (!active || !model.isDate(dateKey)) return;
         displayForm(null, defaultSchedule(new Date(`${dateKey}T09:00:00`), true));
     }, openTodoSettings(todo) {

@@ -1,6 +1,6 @@
 {
   "name": "kangaroo",
-  "version": "2.0.164",
+  "version": "4.0.0",
   "description": "Kangaroo is a local bundle editor for Markdown, attachments, and preview-based writing.",
   "homepage": "https://jowisdom.github.io/Kangaroo/",
   "author": {
@@ -14,7 +14,8 @@
     "predist:app": "node scripts/build-mac-clipboard-helper.js",
     "predist:mac": "node scripts/build-mac-clipboard-helper.js",
     "predist:mac:all": "node scripts/build-mac-clipboard-helper.js",
-    "test": "node scripts/smoke-check.js && node scripts/toolbar-check.js && node scripts/table-check.js && node scripts/link-display-check.js && node scripts/paste-behavior-check.js && node scripts/pdf-preview-check.js && node scripts/workspace-tree-scroll-check.js && node scripts/bundle-storage-check.js && node scripts/bundle-storage-async-check.js && node scripts/workspace-index-check.js && node scripts/search-core-check.js && node scripts/performance-guard-check.js && node scripts/attachment-size-check.js && node scripts/native-deps-check.js && node scripts/calendar-model-check.js && node scripts/calendar-reminders-check.js && node scripts/todo-move-safety-check.js && node scripts/todo-date-filter-check.js && node scripts/file-copy-check.js",
+    "test": "node scripts/smoke-check.js && node scripts/toolbar-check.js && node scripts/table-check.js && node scripts/link-display-check.js && node scripts/paste-behavior-check.js && node scripts/pdf-preview-check.js && node scripts/workspace-tree-scroll-check.js && node scripts/bundle-storage-check.js && node scripts/bundle-storage-async-check.js && node scripts/workspace-index-check.js && node scripts/search-core-check.js && node scripts/performance-guard-check.js && node scripts/attachment-size-check.js && node scripts/native-deps-check.js && node scripts/calendar-model-check.js && node scripts/calendar-reminders-check.js && node scripts/todo-move-safety-check.js && node scripts/todo-date-filter-check.js && node scripts/file-copy-check.js && node scripts/document-tools-check.js",
+    "test:document-ui": "node scripts/document-ui-check.js",
     "test:calendar-ui": "node scripts/calendar-ui-check.js",
     "test:calendar-dialog-ui": "node scripts/calendar-dialog-ui-check.js",
     "test:context-menu-ui": "node scripts/context-menu-ui-check.js",
@@ -82,6 +83,9 @@
       "search-core.js",
       "calendar-model.js",
       "renderer.js",
+      "document-ui.js",
+      "document-tools.js",
+      "document-ui.css",
       "tomato-dial.js",
       "todo-date-filter.js",
       "calendar-ui.js",

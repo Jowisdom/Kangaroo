@@ -35,6 +35,7 @@ app.whenReady().then(async () => {
             const assert = nodeRequire('assert/strict');
             const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
             await wait(1000);
+            await ipcRenderer.invoke('settings:setLanguage', 'zh');
             assert.ok(calendarWorkspace, 'Calendar module must initialize');
             const root = ${JSON.stringify(temp)};
             const workspace = path.join(root, 'workspace');
@@ -135,6 +136,21 @@ app.whenReady().then(async () => {
             await calendarWorkspace.open(); await wait(500);
             calendarWorkspace.calendar.changeView('calendarMonthFlow');
             calendarWorkspace.calendar.gotoDate('2030-04-04'); await wait(200);
+            calendarWorkspace.openNewForDate('2030-04-06');
+            const draftTitle = document.querySelector('#calendar-todo-dialog [name="title"]');
+            draftTitle.value = '待办标题 $& draft';
+            for (const language of ['en', 'zh']) {
+                await ipcRenderer.invoke('settings:setLanguage', language);
+                const english = language === 'en';
+                const expectedMonth = english ? 'April 2030' : '2030年4月';
+                for (let i = 0; i < 100 && document.querySelector('.calendar-title').textContent !== expectedMonth; i++) await wait(20);
+                assert.equal(document.querySelector('.calendar-title').textContent, expectedMonth);
+                assert.equal(document.querySelector('#calendar-todo-title').textContent, english ? 'Schedule todo' : '待办安排');
+                assert.equal(document.querySelector('[data-dialog="locate-calendar"]').title, english ? 'This todo has no scheduled date' : '待办尚未安排日期');
+                assert.equal(draftTitle.value, '待办标题 $& draft');
+                assert.equal(document.documentElement.lang, english ? 'en' : 'zh-CN');
+            }
+            document.getElementById('calendar-todo-dialog').close();
             const dateCell = date => document.querySelector('.fc-daygrid-day[data-date="' + date + '"]');
             const waitForMarker = async date => {
                 const marker = () => document.querySelector('[data-date="' + date + '"] .calendar-diary-marker');

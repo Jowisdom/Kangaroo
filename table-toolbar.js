@@ -87,6 +87,20 @@ function createTableToolbar({ document, getEditor, getTabId, t, refresh, beforeC
         refresh();
     }
 
+    function refreshLabels() {
+        for (const element of panel.querySelectorAll('[data-table-label]')) {
+            element.textContent = t(element.dataset.tableLabel);
+        }
+        grid.setAttribute('aria-label', t('选择表格大小'));
+        rowInput.setAttribute('aria-label', t('行数（含表头）'));
+        columnInput.setAttribute('aria-label', t('列数'));
+        for (const cell of grid.children) {
+            cell.setAttribute('aria-label', t('{columns} 列 × {rows} 行', { columns: cell.dataset.column, rows: cell.dataset.row }));
+        }
+        widthInput.setAttribute('aria-label', t('当前列宽（px）'));
+        updateSize(pickedRows, pickedColumns);
+    }
+
     function show(anchor, point = null) {
         const editor = getEditor();
         if (!editor || !getTabId()) return;
@@ -102,15 +116,6 @@ function createTableToolbar({ document, getEditor, getTabId, t, refresh, beforeC
         error.hidden = true;
         rowInput.value = '3';
         columnInput.value = '3';
-        for (const element of panel.querySelectorAll('[data-table-label]')) {
-            element.textContent = t(element.dataset.tableLabel);
-        }
-        grid.setAttribute('aria-label', t('选择表格大小'));
-        rowInput.setAttribute('aria-label', t('行数（含表头）'));
-        columnInput.setAttribute('aria-label', t('列数'));
-        for (const cell of grid.children) {
-            cell.setAttribute('aria-label', t('{columns} 列 × {rows} 行', { columns: cell.dataset.column, rows: cell.dataset.row }));
-        }
         updateSize(3, 3);
         if (state.table) {
             label.textContent = t('{columns} 列 × {rows} 行', { columns: state.table.columns, rows: state.table.rows });
@@ -250,6 +255,7 @@ function createTableToolbar({ document, getEditor, getTabId, t, refresh, beforeC
 
     return {
         hide,
+        refreshLabels,
         toggle(anchor, { keyboard = false } = {}) { if (saved) hide({ focus: true }); else { keyboardOpened = keyboard; show(anchor); } },
         refresh() { if (saved && !isCurrent()) hide(); }
     };

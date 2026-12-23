@@ -1,0 +1,58 @@
+.doc-dialog {
+    background: var(--menu-bg);
+    color: var(--text);
+    border: 1px solid var(--chrome-border);
+    box-shadow: 0 14px 50px #0003;
+    border-radius: 14px;
+    width: min(560px, 88vw);
+    padding: 16px;
+    font-size: 14px;
+    backdrop-filter: blur(20px);
+    -webkit-app-region: no-drag;
+}
+dialog.doc-dialog { margin: auto; }
+.doc-dialog::backdrop { background: #0003; }
+.doc-dialog header, .doc-dialog div:not(.doc-rows), #recent-files header, .doc-rows button {
+    display: flex; align-items: center; gap: 8px; justify-content: space-between;
+}
+.doc-dialog header, #recent-files header { margin-bottom: 9px; }
+.doc-dialog input:not([type=checkbox]), .doc-dialog textarea {
+    color: var(--text); background: var(--button-bg); border: 1px solid var(--button-border);
+    padding: 8px 10px; border-radius: 6px; width: 100%; min-width: 0; font: inherit; user-select: text;
+}
+.doc-dialog button, #recent-files button, #writing-status button {
+    color: var(--text); padding: 6px 10px; border-radius: 6px; background: var(--button-bg);
+    font: inherit; border: 0; white-space: nowrap; cursor: pointer;
+}
+.doc-dialog button:hover, #recent-files button:hover, .doc-rows button.chosen { background: var(--menu-hover); }
+.doc-dialog :focus-visible, #recent-files button:focus-visible { outline: 2px solid var(--accent); }
+#quick-results { overflow: auto; max-height: 50vh; margin-top: 10px; }
+#recent-files { font-size: 13px; margin-top: 18px; }
+#recent-files header button { background: none; color: var(--accent-strong); }
+.doc-rows button, #recent-files .doc-rows button { width: 100%; padding: 9px; margin-block: 2px; text-align: left; }
+.doc-rows :is(strong, span) { overflow: hidden; text-overflow: ellipsis; }
+.doc-rows span { max-width: 52%; color: var(--text-muted); font-size: 12px; direction: rtl; }
+#doc-find { position: fixed; z-index: 1010; top: 65px; right: 32px; width: min(430px, 90vw); }
+#doc-find div { margin-bottom: 8px; }
+#match-count { white-space: nowrap; }
+#disk-compare { width: min(90vw, 1160px); }
+#disk-compare section { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+#disk-compare textarea { display: block; resize: none; height: 58vh; line-height: 1.6; margin-top: 8px; }
+#writing-status { display: none; }
+body.writing-focus :is(#sidebar, #sidebar-resizer, #right-sidebar, #right-sidebar-resizer, .editor-toolbar-wrap, .tab-strip, #outline-float) {
+    display: none !important;
+}
+body.writing-focus #writing-status {
+    display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 12px;
+    position: fixed; z-index: 999; top: 4px; left: 50%; transform: translateX(-50%); -webkit-app-region: no-drag;
+}
+#todo-panel .todo-date-section[data-section-key=overdue] { color: var(--danger, #d86848); margin-top: 12px; }
+#todo-panel .todo-item:hover { background: var(--menu-hover); }
+@media (prefers-reduced-motion: no-preference) {
+    .todo-jump-target { animation: task-reveal 1.4s ease-out; }
+    @keyframes task-reveal {
+        0%, 25% { background-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+        100% { background-color: transparent; }
+    }
+}
+::highlight(document-match) { background-color: #f9c348; color: #242115; }

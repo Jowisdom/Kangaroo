@@ -41,12 +41,12 @@ function completionDate(value) {
     const date = new Date(normalized);
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
-function groupDateList(items, filter) {
+function groupDateList(items, filter, t = key => key) {
     if (!['unfinished', 'unscheduled', 'completed'].includes(filter)) return [{ key: '', label: '', items }];
     const groups = new Map();
     for (const item of items) {
         const key = filter === 'completed' ? completionDate(item.completedAt) : String(item.bundlePath || '');
-        const label = filter === 'completed' ? (key || '完成时间未知') : (item.documentTitle || '未命名文档');
+        const label = filter === 'completed' ? (key || t('完成时间未知')) : (item.documentTitle || t('未命名文档'));
         if (!groups.has(key)) groups.set(key, { key, label, items: [] });
         groups.get(key).items.push(item);
     }

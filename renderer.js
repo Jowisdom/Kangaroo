@@ -159,7 +159,6 @@ function applyAppLanguage(language, { persist = false } = {}) {
         void ipcRenderer.invoke('settings:setLanguage', normalized);
     }
 
-    document.documentElement.lang = normalized === 'en' ? 'en' : 'zh-CN';
     return normalized;
 }
 
@@ -231,6 +230,7 @@ function toggleAppMenu(menuName) {
 
 async function handleAppMenuAction(action) {
     closeAppMenus();
+    if (window.documentCommands && Object.hasOwn(window.documentCommands.actions, action)) return window.documentCommands.actions[action]();
     switch (action) {
     case 'about':
         await ipcRenderer.invoke('app:showAbout');
@@ -303,7 +303,23 @@ async function handleAppMenuAction(action) {
     }
 }
 
+// Keep the source labels for controls whose text changes when the language switches.
+const staticAriaLabels = Array.from(document.querySelectorAll([
+    '#app-menu-bar', '#app-menu-file', '#app-menu-edit', '#app-menu-window',
+    '#editor-tabs', '.window-controls', '#calendar-workspace', '#editor-toolbar',
+    '.editor-toolbar-group', '#heading-toolbar-submenu', '#todo-view-controls',
+    '#todo-date-filters', '#settings-ui-font-menu', '#settings-editor-font-menu'
+].join(',')), element => [element, element.getAttribute('aria-label')]);
+
+let renderedLanguage = null;
 function applyLocalizedChromeText() {
+    document.documentElement.lang = currentAppLanguage === 'en' ? 'en' : 'zh-CN';
+    for (const [element, label] of staticAriaLabels) {
+        if (label) element.setAttribute('aria-label', t(label));
+    }
+    setLocalizedTitle('sidebar-tab-calendar', t('打开日历'));
+    setLocalizedTitle('sidebar-resizer', t('拖拽调整侧边栏宽度'));
+    setLocalizedTitle('right-sidebar-resizer', t('拖拽调整右侧边栏宽度'));
     window.topChrome?.refreshMenus();
     const isEnglish = currentAppLanguage === 'en';
     setLocalizedText('app-menu-file-button', t('File'));
@@ -317,10 +333,11 @@ function applyLocalizedChromeText() {
     setLocalizedText('app-menu-file-open-folder', t('打开文件夹'));
     setLocalizedText('app-menu-file-close-folder', t('关闭文件夹'));
     setLocalizedText('app-menu-file-import-markdown', t('导入 Markdown 文件夹'));
-    setLocalizedText('app-menu-file-import-textbundle', t('导入 textbundle'));
+    setLocalizedText('app-menu-file-import-textbundle', t('导入 TextBundle'));
     setLocalizedText('app-menu-file-save', t('保存'));
     setLocalizedText('app-menu-file-save-as', t('另存为'));
     setLocalizedText('app-menu-file-export-html', t('导出为 HTML 单文件'));
+    window.documentCommands?.localize();
     setLocalizedText('app-menu-file-export-pdf', t('导出为 PDF'));
     setLocalizedText('app-menu-file-settings', t('设置'));
     setLocalizedText('app-menu-edit-undo', t('撤销'));
@@ -374,10 +391,7 @@ function applyLocalizedChromeText() {
     if (resetColor) resetColor.textContent = t('恢复默认颜色');
     const resetHighlight = document.querySelector('#text-highlight-panel [data-color=""]');
     if (resetHighlight) resetHighlight.textContent = t('清除高亮');
-    const previewContainer = document.getElementById('preview-container');
-    if (previewContainer && previewContainer.textContent.trim() === '渲染中...') {
-        previewContainer.textContent = t('渲染中...');
-    }
+    setLocalizedText('preview-loading', t('渲染中...'));
 
     const headingButtons = document.querySelectorAll('#heading-toolbar-submenu .editor-toolbar-submenu-button');
     const headingLabels = [t('正文'), t('H1 一级标题'), t('H2 二级标题'), t('H3 三级标题'), t('H4 四级标题'), t('H5 五级标题'), t('H6 六级标题')];
@@ -414,8 +428,8 @@ function applyLocalizedChromeText() {
     setLocalizedText('attachment-menu-rename', t('重命名'));
     setLocalizedText('attachment-menu-delete', t('删除'));
     setLocalizedText('editor-link-menu-open', t('打开'));
-    setLocalizedText('editor-link-menu-edit-link', currentAppLanguage === 'en' ? 'Edit link' : '编辑链接');
-    setLocalizedText('attachment-menu-edit-link', currentAppLanguage === 'en' ? 'Edit link' : '编辑链接');
+    setLocalizedText('editor-link-menu-edit-link', t('编辑链接'));
+    setLocalizedText('attachment-menu-edit-link', t('编辑链接'));
     setLocalizedText('editor-link-menu-copy-file', t('复制附件'));
     setLocalizedText('editor-link-menu-open-with', t('选择应用打开'));
     setLocalizedText('editor-link-menu-reveal', t('打开所在目录'));
@@ -462,6 +476,20 @@ function applyLocalizedChromeText() {
     setLocalizedText('workspace-menu-sort-manual', t('自由排序'));
     setLocalizedText('import-progress-title', t('正在导入附件'));
     setLocalizedText('import-progress-detail', t('请稍候，正在处理文件夹内容。'));
+    setLocalizedText('todo-delete-confirm-title', t('删除待办'));
+    document.querySelector('[data-todo-confirm="cancel"]').textContent = t('取消');
+    document.querySelector('[data-todo-confirm="delete"]').textContent = t('删除');
+    setLocalizedText('edit-file-link-title', t('编辑链接'));
+    setLocalizedText('edit-file-link-label-text', t('显示名称'));
+    setLocalizedText('edit-file-link-path-text', t('目标路径'));
+    setLocalizedText('edit-file-link-cancel', t('取消'));
+    setLocalizedText('edit-file-link-save', t('保存'));
+    setLocalizedText('font-picker-title', t('选择系统字体'));
+    setLocalizedText('font-picker-subtitle', t('点击字体即可应用。'));
+    setLocalizedPlaceholder('font-picker-search', t('搜索字体'));
+    setLocalizedText('font-picker-refresh', t('刷新'));
+    setLocalizedText('font-picker-cancel', t('取消'));
+    setLocalizedTitle('font-picker-close', t('关闭'));
     setLocalizedText('settings-title', t('设置'));
     setLocalizedText('settings-tab-appearance', t('外观与语言'));
     setLocalizedText('settings-tab-editor', t('编辑器'));
@@ -577,6 +605,38 @@ function applyLocalizedChromeText() {
     setSelectOptionLabels('settings-inline-media-position', isEnglish
         ? ['Left aligned', 'Center', 'Right aligned', 'Left offset']
         : ['左对齐', '居中', '右对齐', '左侧距离']);
+
+    tableToolbar?.refreshLabels();
+    refreshEditorToolbarState();
+    updateRightSidebarButtons();
+    updateRightSidebarHeader();
+    updateSidebarToggleButton();
+    updateToolbarToggleButton();
+    updateEditorEmptyState();
+    syncTodoPanelControls();
+    calendarWorkspace?.refreshLanguage();
+    if (renderedLanguage && renderedLanguage !== currentAppLanguage) {
+        renderEditorTabs();
+        updateWindowTitle();
+        renderWorkspaceTree(true);
+        renderDiaryPanel({ force: true });
+        for (const id of ['todo-container', 'outline-container', 'attachment-container']) {
+            document.getElementById(id)?.removeAttribute('data-render-key');
+        }
+        const draft = document.querySelector('#todo-container .todo-today-form:not([hidden]) input')?.value;
+        updateOutline(true);
+        if (draft !== undefined) {
+            const form = document.querySelector('#todo-container .todo-today-form');
+            if (form) {
+                form.hidden = false;
+                form.querySelector('input').value = draft;
+            }
+        }
+        if (currentRightSidebarTab === 'history') renderHistoryPanel();
+        window.editor?.refreshLinkDomState?.(true);
+        if (currentSearchQuery) void renderToolbarSearchResults(currentSearchQuery);
+    }
+    renderedLanguage = currentAppLanguage;
 }
 
 window.__kangarooI18n = {
@@ -1944,6 +2004,7 @@ function setDirty(state) {
     isDirty = Boolean(state);
     if (activeTab) {
         activeTab.isDirty = isDirty;
+        window.documentCommands?.updateDraft(activeTab);
     }
 
     if (previousDirty !== isDirty) {
@@ -2733,6 +2794,9 @@ function persistActiveTabState(markdownOverride = null, documentJsonOverride = u
     tab.path = window.currentPath || null;
     tab.content = liveMarkdown;
     tab.documentJson = liveDocumentJson;
+    if (tab.retiredImages?.size && restoreManagedImages(tab, liveDocumentJson)) {
+        window.editor.refreshDisplayState?.();
+    }
     tab.isDirty = isDirty;
     tab.searchQuery = currentSearchQuery;
     tab.preservedEntries = Array.from(preservedUnusedAttachmentEntries);
@@ -3046,6 +3110,7 @@ function isPreviewActive() {
 }
 
 function clearEditorForNoTab({ preserveWorkspaceSelection = false } = {}) {
+    window.documentCommands?.activeChanged(null);
     suppressDocumentStateSync = true;
     activeTabId = null;
     window.currentPath = null;
@@ -3586,6 +3651,7 @@ function applyTabToEditor(tab) {
     updateEditorEmptyState();
     schedulePreviewSync('cursor');
     trimInactiveEditorInstances();
+    window.documentCommands?.activeChanged(tab);
 }
 
 function activateTab(tabId) {
@@ -3715,6 +3781,7 @@ async function closeEditorTab(tabId) {
     }
 
     const closedPath = targetTab.path;
+    window.documentCommands?.closed(closedPath);
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const tabElement = Array.from(document.querySelectorAll('#editor-tabs .editor-tab'))
             .find((element) => element.dataset.tabId === tabId);
@@ -6038,7 +6105,7 @@ function formatVideoTimestamp(dateLike) {
         return '';
     }
 
-    return date.toLocaleString('zh-CN', {
+    return date.toLocaleString(document.documentElement.lang, {
         month: 'numeric',
         day: 'numeric',
         hour: '2-digit',
@@ -8821,6 +8888,7 @@ function updateExpandedWorkspaceEntriesAfterMove(fromPath, toPath) {
 }
 
 function updateWorkspaceTabPathsAfterMove(fromPath, toPath) {
+    window.documentCommands?.moved(fromPath, toPath);
     const normalizedFrom = path.resolve(fromPath);
     const normalizedTo = path.resolve(toPath);
     let activePathChanged = false;
@@ -8831,6 +8899,7 @@ function updateWorkspaceTabPathsAfterMove(fromPath, toPath) {
         if (normalizedTabPath === normalizedFrom || normalizedTabPath.startsWith(`${normalizedFrom}${path.sep}`)) {
             const suffix = path.relative(normalizedFrom, normalizedTabPath);
             tab.path = suffix ? path.join(normalizedTo, suffix) : normalizedTo;
+            if (tab.diskSignature) tab.diskSignature = getBundleContentSignature(tab.path);
             if (tab.id === activeTabId) {
                 activePathChanged = true;
             }
@@ -9305,7 +9374,7 @@ async function importExternalBundlesIntoWorkspace(bundlePaths, targetDir) {
 
     let importedCount = 0;
 
-    setWorkspaceBusy('正在导入并整理 Kangaroo bundle…');
+    setWorkspaceBusy('正在导入并整理 Kangaroo 文档…');
     suspendWorkspaceRefresh();
     await yieldToUiFrame();
 
@@ -10091,7 +10160,7 @@ function renderWorkspaceNode(entry, container, depth = 0, renderToken = workspac
     glyph.className = entryIsTrashRoot ? 'fa-regular fa-trash-can' : entryIsDiaryRoot ? 'fa-regular fa-calendar-days' : entry.isDirectory ? 'fa-regular fa-folder' : 'fa-regular fa-file-lines';
     glyph.setAttribute('aria-hidden', 'true');
     icon.appendChild(glyph);
-    if (entryIsDiaryRoot) row.title = 'Dairy · 日记专用文件夹';
+    if (entryIsDiaryRoot) row.title = t('Dairy · 日记专用文件夹');
 
     const label = document.createElement('div');
     const isRenaming = workspaceRenameTargetPath && path.resolve(workspaceRenameTargetPath) === normalizedEntryPath;
@@ -10135,7 +10204,7 @@ function renderWorkspaceNode(entry, container, depth = 0, renderToken = workspac
         });
     } else {
         label.className = 'workspace-node-label';
-        label.textContent = entry.isBundle
+        label.textContent = entryIsTrashRoot ? t('回收站') : entry.isBundle
             ? path.basename(entry.name, path.extname(entry.name)) || entry.name
             : entry.name;
         label.title = entry.path;
@@ -10422,9 +10491,7 @@ function renderWorkspaceTree(force = false, options = {}) {
     if (!workspaceRootPath) {
         const emptyState = document.createElement('div');
         emptyState.className = 'sidebar-empty';
-        emptyState.innerText = currentAppLanguage === 'en'
-            ? 'No workspace is open yet. Use File -> Open Folder and the folder tree will appear here.'
-            : '还没有打开工作空间。使用 File -> 打开文件夹 后，这里会显示文件夹目录树。';
+        emptyState.innerText = t('选择“文件”→“打开文件夹”，在这里浏览工作空间。');
         container.replaceChildren(emptyState);
         restoreWorkspaceTreeViewportState(viewportState);
         return;
@@ -10588,7 +10655,7 @@ function renderWorkspaceTree(force = false, options = {}) {
     if (!children.length) {
         const emptyState = document.createElement('div');
         emptyState.className = 'sidebar-empty';
-        emptyState.innerText = '这个文件夹目前还没有可打开的 Kangaroo 文档。';
+        emptyState.innerText = t('这个文件夹目前还没有可打开的 Kangaroo 文档。');
         tree.appendChild(emptyState);
         container.replaceChildren(header, tree);
         restoreWorkspaceTreeViewportState(viewportState);
@@ -11538,7 +11605,7 @@ async function createSeparatorBundleInDiaryFolder() {
         const separatorName = await openTextInputModal({
             title: '新增分隔条',
             message: '请输入分隔条名称。',
-            defaultValue: '新分隔条',
+            defaultValue: t('新分隔条'),
             confirmText: '创建',
             allowEmpty: false
         });
@@ -11993,15 +12060,11 @@ async function deleteTimelineTodoItem(todo) {
 function confirmTodoDeletion(label) {
     const dialog = document.getElementById('todo-delete-confirm');
     if (!dialog || dialog.open) return Promise.resolve(false);
-    const title = dialog.querySelector('#todo-delete-confirm-title');
     const message = dialog.querySelector('#todo-delete-confirm-message');
     const cancel = dialog.querySelector('[data-todo-confirm="cancel"]');
     const confirm = dialog.querySelector('[data-todo-confirm="delete"]');
     const previousFocus = document.activeElement;
-    title.textContent = t('删除待办');
     message.textContent = t('确定删除“{name}”吗？原文中的待办及其子待办也会被删除。', { name: label });
-    cancel.textContent = t('取消');
-    confirm.textContent = t('删除');
     return new Promise(resolve => {
         let settled = false;
         const finish = accepted => {
@@ -12030,7 +12093,7 @@ function confirmTodoDeletion(label) {
 
 async function confirmAndDeleteTodo(todo) {
     if (!todo) throw new Error('无法定位待办。');
-    const label = String(todo.text || '待办').trim();
+    const label = String(todo.text || t('待办')).trim();
     if (!await confirmTodoDeletion(label)) return false;
     if (!todo.bundlePath) {
         const didDelete = todo.stableId
@@ -12470,8 +12533,8 @@ async function deleteDiaryBundlesForDate(dateLike) {
     const dateKey = getDateKey(dateLike || new Date());
     const targetLabel = diaryPaths.length === 1
         ? path.basename(diaryPaths[0])
-        : `${dateKey} 的 ${diaryPaths.length} 篇日记`;
-    if (!confirm(`要删除${targetLabel}吗？删除后会进入系统废纸篓。`)) {
+        : t('{date} 的 {count} 篇日记', { date: dateKey, count: diaryPaths.length });
+    if (!confirm(t('要删除{target}吗？删除后会进入系统废纸篓。', { target: targetLabel }))) {
         return false;
     }
 
@@ -13655,7 +13718,9 @@ async function openSystemFontPicker(role, currentFontFamily = '') {
             const preview = document.createElement('div');
             preview.className = 'font-picker-item-preview';
             preview.style.fontFamily = quoteFontFamilyName(family);
-            preview.textContent = 'The quick brown fox jumps over the lazy dog 1234567890';
+            preview.textContent = currentAppLanguage === 'en'
+                ? 'The quick brown fox jumps over the lazy dog 1234567890'
+                : '山间明月，纸上春风。1234567890';
 
             const meta = document.createElement('div');
             meta.className = 'font-picker-item-meta';
@@ -13745,12 +13810,6 @@ async function openSystemFontPicker(role, currentFontFamily = '') {
         }
     };
 
-    title.textContent = t('选择系统字体');
-    subtitle.textContent = t('点击字体即可应用。');
-    searchInput.placeholder = t('搜索字体');
-    refreshButton.textContent = t('刷新');
-    cancelButton.textContent = t('取消');
-    closeButton?.setAttribute?.('aria-label', t('关闭'));
     updateStatus(t('正在加载系统字体…'));
     list.innerHTML = '';
     modal.classList.add('show');
@@ -14816,7 +14875,11 @@ function bindWysiwygEditorEvents(editorInstance) {
             event.stopPropagation();
             event.stopImmediatePropagation?.();
 
-            if (plainClipboardText && window.editor?.insertMarkdownTable?.(plainClipboardText)) return;
+            if (!window.editor?.editor?.isActive('codeBlock')) {
+                if (plainClipboardText && window.editor?.insertMarkdownTable?.(plainClipboardText)) return;
+                const candidate = window.documentCommands?.markdownPasteSource(rawMarkdownClipboardText || plainClipboardText);
+                if (candidate && (window.editor?.insertMarkdownTable?.(candidate) || window.editor?.insertMarkdown?.(candidate))) return;
+            }
             if (plainClipboardText && window.editor && typeof window.editor.insertPlainText === 'function') {
                 window.editor.insertPlainText(plainClipboardText);
             }
@@ -15046,7 +15109,11 @@ function bindWysiwygEditorEvents(editorInstance) {
         if (event.defaultPrevented || !isEventInsideEditorRoot(event, root)) return;
         const target = getEventTargetElement(event.target);
         if (target?.closest?.('[data-kangaroo-attachment], a.kangaroo-link, img')) return;
-        if (!(clipboard.availableFormats() || []).includes(KANGAROO_INTERNAL_SLICE_MIME)) return;
+        const canPaste = (clipboard.availableFormats() || []).includes(KANGAROO_INTERNAL_SLICE_MIME);
+        const canCreate = window.currentPath && !isMarkdownFilePath(window.currentPath);
+        if (!canPaste && !canCreate) return;
+        document.getElementById('editor-paste-copy-action').hidden = !canPaste;
+        for (const id of ['new-attachment-file', 'new-attachment-folder']) document.getElementById(id).hidden = !canCreate;
         const menu = document.getElementById('editor-paste-copy-menu');
         if (!menu) return;
         event.preventDefault();
@@ -15699,7 +15766,7 @@ function setupWindowDragAndDrop() {
                 await insertDroppedPathIntoEditor(normalizedAttachmentPath, stat);
             });
         } catch (error) {
-            alert(`拖拽导入失败：\n${path.basename(normalizedAttachmentPath)}: ${error.message}`);
+            alert(`拖拽导入失败：\n${path.basename(normalizedAttachmentPath)}: ${translateText(error.message)}`);
         }
         return true;
     };
@@ -16001,7 +16068,7 @@ function setupWindowDragAndDrop() {
                         }
                     }
                 } catch (error) {
-                    errors.push(`${file.name || getDroppedFilePath(file) || '未知项目'}: ${error.message}`);
+                    errors.push(`${file.name || getDroppedFilePath(file) || t('未知项目')}: ${translateText(error.message)}`);
                     continue;
                 } finally {
                     if (temporaryDir) await fs.promises.rm(temporaryDir, { recursive: true, force: true }).catch(() => {});
@@ -16641,7 +16708,7 @@ function decoratePreviewLinks() {
             const iconElement = document.createElement('img');
             iconElement.className = 'kangaroo-video-icon';
             iconElement.src = iconInfo.iconUrl;
-            iconElement.alt = displayMeta.badge || label || 'video';
+            iconElement.alt = displayMeta.badge || label || t('视频');
             iconElement.draggable = false;
             iconElement.setAttribute('aria-hidden', 'true');
 
@@ -16670,7 +16737,7 @@ function decoratePreviewLinks() {
             continue;
         }
 
-        const badge = exists ? getPreviewEntryBadgeForFile(targetPath, isDirectory) : '缺失';
+        const badge = exists ? getPreviewEntryBadgeForFile(targetPath, isDirectory) : t('缺失');
         const icon = exists ? (isDirectory ? '📁' : '📄') : '⚠';
         const entryClass = exists
             ? (isDirectory ? 'preview-entry-folder' : 'preview-entry-file')
@@ -17636,7 +17703,7 @@ async function saveFile(options = {}) {
                 return true;
             } catch (error) {
                 if (tempPath) await fs.promises.unlink(tempPath).catch(() => {});
-                if (!silent || !tab.markdownConflictReported) alert(`${t('保存失败: ')}${error.message}`);
+                if (!silent || !tab.markdownConflictReported) alert(`${t('保存失败: ')}${translateText(error.message)}`);
                 tab.markdownConflictReported = true;
                 return false;
             }
@@ -17655,6 +17722,13 @@ async function saveFile(options = {}) {
 
     return await enqueueBundleWrite(saveTargetPath, async () => {
         try {
+            const owner = getTabById(saveTabId);
+            if (!owner || owner.path !== saveTargetPath) return false;
+            if (owner.diskSignature && owner.diskSignature !== getBundleContentSignature(saveTargetPath)) {
+                if (!silent || !owner.diskConflictReported) alert(t('磁盘上的笔记已更改，保存已停止。请在文件菜单中比较磁盘版本。'));
+                owner.diskConflictReported = true;
+                return false;
+            }
             let effectiveSavePath = saveTargetPath;
             suppressWorkspaceWatcherUntil = Math.max(suppressWorkspaceWatcherUntil, Date.now() + 1500);
             if (!silent) {
@@ -17670,8 +17744,8 @@ async function saveFile(options = {}) {
                 scheduleAutoSave();
                 return true;
             }
-            const restoredEntries = restoreRecoveredEntries(markdown, documentJson);
-            ({ markdown, documentJson } = getActiveEditorSnapshot(markdown, documentJson));
+            const restoredEntries = activeTabId === saveTabId && restoreRecoveredEntries(markdown, documentJson);
+            if (activeTabId === saveTabId) ({ markdown, documentJson } = getActiveEditorSnapshot(markdown, documentJson));
             const savedPackage = await writeBundlePackageToPathAsync(
                 effectiveSavePath,
                 markdown,
@@ -17686,6 +17760,9 @@ async function saveFile(options = {}) {
                     savedTab.content = markdown;
                     savedTab.documentJson = savedPackage.documentJson || documentJson;
                     savedTab.manifest = savedPackage.manifest || savedTab.manifest;
+                    if (activeTabId === saveTabId && effectiveSavePath === saveTargetPath) {
+                        cleanUnusedImages(savedTab, markdown, savedTab.documentJson);
+                    }
                     savedTab.previousContent = markdown;
                     savedTab.isDirty = false;
                     savedTab.previousIsDirty = false;
@@ -17695,7 +17772,7 @@ async function saveFile(options = {}) {
 
             if (activeTabId === saveTabId) {
                 if (hasNewerActiveEdit) {
-                    setDirty(false);
+                    setDirty(true);
                     scheduleAutoSave();
                 } else {
                     setDirty(false);
@@ -17730,6 +17807,13 @@ function buildMarkdownFileContent(tab, editorMarkdown) {
     const baseline = tab.markdownEditorBaseline;
     if (typeof source !== 'string' || typeof baseline !== 'string') throw new Error(t('无法安全保存 Markdown 原文，请重新打开文件。'));
     if (editorMarkdown === baseline) return source;
+    // The editor adds an empty trailing paragraph after a block image. When
+    // typing into it, keep its separator without rewriting the original bytes.
+    if (editorMarkdown.startsWith(baseline) && baseline.startsWith(source)
+        && /^\n+$/.test(baseline.slice(source.length))) {
+        const parsed = createDocumentJsonFromMarkdown(editorMarkdown);
+        if (parsed && serializeDocumentJsonToMarkdown(parsed) === editorMarkdown) return editorMarkdown;
+    }
     const DiffMatchPatch = nodeRequire('diff-match-patch');
     const diff = new DiffMatchPatch();
     const patches = diff.patch_make(baseline, editorMarkdown);
@@ -18509,7 +18593,7 @@ function restoreRecoveredEntries(markdown, documentJson = null) {
         ? getUsedImageEntriesFromDocumentJson(structuredDocument)
         : getUsedImageEntries(markdown);
 
-    let restored = false;
+    let restored = restoreManagedImages(getActiveTab(), structuredDocument);
 
     for (const entryName of usedImageEntries) {
         restored = restoreEntryFromRecovery('attachments', path.join(IMAGE_RESOURCE_DIR_NAME, entryName)) || restored;
@@ -19149,7 +19233,7 @@ function getHistoryReasonLabel(reason) {
         manual: t('创建快照'),
         'manual-save': t('保存'),
         'before-save': t('保存前'),
-        'before-restore': '恢复前',
+        'before-restore': t('恢复前'),
         'before-attachment-rename': t('重命名附件前'),
         'before-cleanup': t('清理附件前')
     };
@@ -19547,7 +19631,7 @@ function formatHistoryDateTime(value) {
         return '--';
     }
 
-    return date.toLocaleString('zh-CN', {
+    return date.toLocaleString(document.documentElement.lang, {
         month: '2-digit',
         day: '2-digit',
         hour: '2-digit',
@@ -19670,7 +19754,7 @@ function buildHistoryLineDiff(snapshotMarkdown, currentMarkdown) {
             truncated: true,
             rows: [{
                 type: 'info',
-                text: `文档较大，已跳过完整行级对比（${snapshotLines.length} 行 vs ${currentLines.length} 行）。`
+                text: t('文档较大，已跳过完整行级对比（{before} 行与 {after} 行）。', { before: snapshotLines.length, after: currentLines.length })
             }],
             stats: {
                 added: 0,
@@ -19902,7 +19986,7 @@ async function renderHistorySelectedSnapshotDetailAsync(bundlePath, snapshotId, 
         container.innerHTML = '';
         const empty = document.createElement('div');
         empty.className = 'history-item-meta';
-        empty.textContent = '找不到所选版本快照。';
+        empty.textContent = t('找不到所选版本快照。');
         container.appendChild(empty);
         return;
     }
@@ -20147,7 +20231,7 @@ async function handleSaveHistorySnapshotAs(bundlePath, snapshotId) {
                 getBundleContentSignature(targetPath)
             );
         }
-        alert(t('版本已另存为新的 Kangaroo bundle。'));
+        alert(t('版本已另存为新的 Kangaroo 文档。'));
         return true;
     } catch (error) {
         alert(`版本另存为失败: ${error.message}`);
@@ -20178,7 +20262,7 @@ function renderHistoryPanel() {
     if (!bundlePath) {
         const emptyState = document.createElement('div');
         emptyState.className = 'sidebar-empty';
-        emptyState.innerText = t('当前文档还没有保存位置，保存为 Kangaroo bundle 后才能创建版本快照。');
+        emptyState.innerText = t('当前文档还没有保存位置，保存为 Kangaroo 文档后才能创建版本快照。');
         panel.appendChild(emptyState);
         pendingHistoryRestore = null;
         selectedHistorySnapshotId = '';
@@ -20796,10 +20880,10 @@ async function copyPathIntoCurrentAttachments(sourcePath, stat = null, options =
     controlledAttachmentMutationDepth += 1;
     try {
         if (sourceStat.isDirectory()) {
-            const folderLabel = path.basename(normalizedSourcePath) || '附件文件夹';
+            const folderLabel = path.basename(normalizedSourcePath) || t('附件文件夹');
             showImportProgressModal({
-                title: '正在导入附件文件夹',
-                detail: `${folderLabel} · 正在分析内容…`,
+                title: t('正在导入附件文件夹'),
+                detail: `${folderLabel} · ${t('正在分析内容…')}`,
                 total: 0,
                 completed: 0
             });
@@ -21524,7 +21608,7 @@ async function importReferencedEntryIntoCurrentBundleAsync(absolutePath, options
     }
 
     if (importSourceStat.isDirectory()) {
-        const folderLabel = path.basename(importSourcePath) || path.basename(normalizedSourcePath) || '附件文件夹';
+        const folderLabel = path.basename(importSourcePath) || path.basename(normalizedSourcePath) || t('附件文件夹');
         const totalEntries = Math.max(await countPathEntriesAsync(importSourcePath), 1);
         const progressState = { completed: 0 };
         showImportProgressModal({
@@ -22608,7 +22692,11 @@ function updateBundleStatus(folderPath, { preserveWorkspaceSelection = false } =
 }
 
 function loadBundleContent(folderPath, content, options = {}) {
-    openTabWithContent(folderPath, content, options);
+    const tab = openTabWithContent(folderPath, content, options);
+    if (tab && !tab.isDirty && !isMarkdownFilePath(folderPath)) {
+        tab.diskSignature = getBundleContentSignature(folderPath);
+        tab.savedImages = managedImages(tab.documentJson);
+    }
     pendingWorkspaceRevealPath = null;
 }
 
@@ -22720,6 +22808,11 @@ function finalizeBundlePackageWrite(prepared, committedBundle, finalizeOptions =
         options
     } = prepared;
     const nextManifest = committedBundle.manifest;
+    const openTab = findTabByPath(normalizedTargetBundlePath);
+    if (openTab) {
+        openTab.diskSignature = getBundleContentSignature(normalizedTargetBundlePath);
+        openTab.diskConflictReported = false;
+    }
     const workspaceContainsBundle = Boolean(
         workspaceRootPath
         && isSameOrNestedPath(normalizedTargetBundlePath, path.resolve(workspaceRootPath))
@@ -22851,7 +22944,7 @@ function migrateBundleToKangarooFormat(bundlePath, markdown = '') {
     const sourceMarkdownPath = resolveBundleMarkdownFilePath(normalizedSourceBundlePath, {
         preferredName: LEGACY_BUNDLE_MARKDOWN_FILE
     }) || path.join(normalizedSourceBundlePath, LEGACY_BUNDLE_MARKDOWN_FILE);
-    const sourceBundleBaseName = stripKnownBundleExtension(path.basename(normalizedSourceBundlePath)) || '未命名文档';
+    const sourceBundleBaseName = stripKnownBundleExtension(path.basename(normalizedSourceBundlePath)) || t('未命名文档');
     const targetBundlePath = path.extname(normalizedSourceBundlePath).toLowerCase() === LEGACY_BUNDLE_EXTENSIONS[0]
         ? path.join(path.dirname(normalizedSourceBundlePath), `${sourceBundleBaseName}${DEFAULT_BUNDLE_EXTENSION}`)
         : normalizedSourceBundlePath;
@@ -23149,7 +23242,7 @@ async function readBundleContentForOpenAsync(bundlePath) {
     const hasPrivateStructure = Boolean(documentContentState) || fs.existsSync(documentJsonPath);
 
     if (!markdownPath && !hasPrivateStructure) {
-        throw new Error('所选文件夹缺少 text.md、text.markdown 或 private format 文件，不是有效的 Kangaroo bundle。');
+        throw new Error('所选文件夹缺少 text.md、text.markdown 或 Kangaroo 文档数据，不是有效的 Kangaroo 文档。');
     }
 
     if (fs.existsSync(documentJsonPath)) {
@@ -23337,7 +23430,7 @@ function normalizeBundleToKangarooFormat(bundlePath) {
 
     const resolvedMarkdownPath = resolveBundleMarkdownFilePath(normalizedBundlePath);
     if (!resolvedMarkdownPath) {
-        throw new Error('所选文件夹缺少 text.md 或 text.markdown，不是有效的 Kangaroo bundle。');
+        throw new Error('所选文件夹缺少 text.md 或 text.markdown，不是有效的 Kangaroo 文档。');
     }
 
     const standardMarkdownPath = path.join(normalizedBundlePath, DEFAULT_BUNDLE_MARKDOWN_FILE);
@@ -23413,7 +23506,7 @@ async function normalizeBundleToKangarooFormatAsync(bundlePath) {
 
     const resolvedMarkdownPath = resolveBundleMarkdownFilePath(normalizedBundlePath);
     if (!resolvedMarkdownPath) {
-        throw new Error('所选文件夹缺少 text.md 或 text.markdown，不是有效的 Kangaroo bundle。');
+        throw new Error('所选文件夹缺少 text.md 或 text.markdown，不是有效的 Kangaroo 文档。');
     }
 
     const standardMarkdownPath = path.join(normalizedBundlePath, DEFAULT_BUNDLE_MARKDOWN_FILE);
@@ -23602,11 +23695,11 @@ async function handleImportMarkdownFolder() {
         if (importedBundlePaths.length === 1) {
             const importedContent = fs.readFileSync(resolveBundleMarkdownFilePath(importedBundlePaths[0]), 'utf-8');
             loadBundleContent(importedBundlePaths[0], importedContent);
-            alert(`导入完成：已导入 1 个 Markdown 文档。`);
+            alert(t('导入完成：已导入 {count} 个 Markdown 文档。', { count: 1 }));
             return;
         }
 
-        alert(`导入完成：已导入 ${importedBundlePaths.length} 个 Markdown 文档。`);
+        alert(t('导入完成：已导入 {count} 个 Markdown 文档。', { count: importedBundlePaths.length }));
     } catch (error) {
         alert(`导入 Markdown 文件夹失败: ${error.message}`);
     }
@@ -23641,9 +23734,9 @@ async function handleImportTextBundleFolder() {
             setSidebarTab('workspace');
         }
 
-        alert(`导入完成：已导入 ${sourceBundlePaths.length} 个 textbundle。`);
+        alert(t('导入完成：已导入 {count} 个 TextBundle 文档。', { count: sourceBundlePaths.length }));
     } catch (error) {
-        alert(`导入 textbundle 失败: ${error.message}`);
+        alert(`导入 TextBundle 失败: ${error.message}`);
     }
 }
 
@@ -23722,7 +23815,7 @@ async function openBundleFromExternalPath(folderPath, options = {}) {
 async function handleNewBundle() {
     try {
         const targetPath = await ipcRenderer.invoke('dialog:createBundle', {
-            defaultPath: '我的文档.kangaroo'
+            defaultPath: `${t('我的文档')}.kangaroo`
         });
 
         if (targetPath) {
@@ -23730,7 +23823,7 @@ async function handleNewBundle() {
             ensureBundleStructure(targetPath);
 
             const initialTitle = getDefaultBundleTitleFromPath(targetPath);
-            const initialContent = `# ${initialTitle}\n\n在此开始编写内容...`;
+            const initialContent = `# ${initialTitle}\n\n${t('在此开始编写内容...')}`;
             writeBundlePackageToPath(targetPath, initialContent, null, null, {
                 title: initialTitle
             });
@@ -23779,6 +23872,10 @@ async function handleSaveAs() {
         const activeTab = getActiveTab();
         if (activeTab) {
             activeTab.path = normalizedTargetPath;
+            activeTab.diskSignature = getBundleContentSignature(normalizedTargetPath);
+            activeTab.savedImages = managedImages(savedPackage.documentJson || documentJson);
+            activeTab.retiredImages = null;
+            window.documentCommands?.remember(normalizedTargetPath);
             activeTab.content = savedMarkdown;
             activeTab.documentJson = savedPackage.documentJson || documentJson;
             activeTab.manifest = savedPackage.manifest || activeTab.manifest;
@@ -23856,7 +23953,7 @@ async function saveMarkdownAs() {
 }
 
 function getDefaultExportHtmlPath(tab) {
-    const exportTitle = sanitizeFileNameSegment(getTabTitle(tab) || '未命名文档');
+    const exportTitle = sanitizeFileNameSegment(getTabTitle(tab) || t('未命名文档'));
 
     if (tab?.path) {
         return path.join(path.dirname(tab.path), `${exportTitle}.html`);
@@ -23952,13 +24049,13 @@ function buildEmbeddedImageDataUrl(sourceRef, bundlePath) {
 }
 
 function buildExportOmittedImageHtml(tag, resourcePath) {
-    const alt = extractHtmlAttribute(tag, 'alt') || path.basename(resourcePath || '') || '图片';
+    const alt = extractHtmlAttribute(tag, 'alt') || path.basename(resourcePath || '') || t('图片');
     const label = escapeHtml(alt);
     const detail = resourcePath ? `<div class="export-omitted-path">${escapeHtml(resourcePath)}</div>` : '';
 
     return `
         <figure class="export-omitted export-omitted-image">
-            <div class="export-omitted-badge">图片未导出</div>
+            <div class="export-omitted-badge">${t('图片未导出')}</div>
             <figcaption>${label}${detail}</figcaption>
         </figure>
     `;
@@ -24008,7 +24105,7 @@ function transformRenderedHtmlForExport(renderedHtml, options = {}) {
             return match;
         }
 
-        const badge = '附件未导出';
+        const badge = t('附件未导出');
         return `
             <span class="export-inline-resource export-inline-resource-${resourceType}" title="${escapeHtmlAttribute(safeDecodeUri(href))}">
                 <span class="export-inline-resource-label">${innerHtml || escapeHtml(safeDecodeUri(href))}</span>
@@ -24034,7 +24131,7 @@ function getEmbeddedPdfKatexCss() {
 }
 
 function buildSingleFileHtmlExport(markdown, options = {}) {
-    const title = options.title || '未命名文档';
+    const title = options.title || t('未命名文档');
     const isPdf = options.format === 'pdf';
     const tableLayouts = getTableLayoutModule().collectTableLayouts(options.documentJson);
     const renderedHtml = sanitizeRenderedHtml(getMarkdownRenderer().render(markdown || '', { tableLayouts, exportTaskHeadings: true }));
@@ -24043,7 +24140,7 @@ function buildSingleFileHtmlExport(markdown, options = {}) {
     });
 
     return `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${document.documentElement.lang}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24293,7 +24390,7 @@ function buildSingleFileHtmlExport(markdown, options = {}) {
     <main class="export-page">
         ${isPdf ? '' : `<header class="export-header">
             <h1 class="export-title">${escapeHtml(title)}</h1>
-            <div class="export-meta">由 Kangaroo 导出为单个 HTML 文件</div>
+            <div class="export-meta">${t('由 Kangaroo 导出为单个 HTML 文件')}</div>
         </header>`}
         <article class="export-content">
             ${bodyHtml}
@@ -24365,7 +24462,7 @@ async function handleExportPdf(tabId = activeTabId) {
         await ipcRenderer.invoke('export:pdf', { targetPath, html });
         return true;
     } catch (error) {
-        alert(`${t('导出 PDF 失败：')}${error.message}`);
+        alert(`${t('导出 PDF 失败：')}${translateText(error.message)}`);
         return false;
     }
 }
@@ -25995,7 +26092,7 @@ function createTodoItemElement(todo, options = {}) {
     const sourceIcon = document.createElement('i');
     const isDiary = Boolean(getDiaryTodoDate(todo.bundlePath));
     sourceIcon.className = `todo-source-icon ${isDiary ? 'fa-solid fa-pen-nib' : 'fa-regular fa-file-lines'}`;
-    sourceIcon.title = isDiary ? '日记待办' : '文档待办';
+    sourceIcon.title = t(isDiary ? '日记待办' : '文档待办');
     sourceIcon.setAttribute('aria-label', sourceIcon.title);
     meta.appendChild(sourceIcon);
     const text = todo.text || t('(空的待办)');
@@ -26015,7 +26112,7 @@ function createTodoItemElement(todo, options = {}) {
         const indicator = document.createElement('span');
         indicator.className = 'calendar-task-indicator';
         indicator.textContent = ` · ${todo.calendar.startDate}`;
-        indicator.title = '已安排到日历';
+        indicator.title = t('已安排到日历');
         meta.appendChild(indicator);
     }
     if (showDocumentMeta) meta.appendChild(document.createTextNode(` · ${todo.documentTitle}`));
@@ -26047,8 +26144,8 @@ function createTodoItemElement(todo, options = {}) {
         deleteButton.type = 'button';
         deleteButton.className = 'todo-delete-button';
         deleteButton.textContent = '×';
-        deleteButton.title = '删除待办';
-        deleteButton.setAttribute('aria-label', `删除待办：${text}`);
+        deleteButton.title = t('删除待办');
+        deleteButton.setAttribute('aria-label', `${t('删除待办')} · ${text}`);
         for (const type of ['mousedown', 'pointerdown', 'dblclick']) deleteButton.addEventListener(type, event => event.stopPropagation());
         deleteButton.addEventListener('click', async event => {
             event.stopPropagation();
@@ -26219,6 +26316,23 @@ async function jumpToTodoEntry(todo) {
         }
     }
 
+    const jumpEditor = window.editor?.editor;
+    if (jumpEditor) requestAnimationFrame(() => {
+        if (jumpEditor !== window.editor?.editor || jumpEditor.isDestroyed) return;
+        const { $from } = jumpEditor.state.selection;
+        for (let depth = $from.depth; depth > 0; depth--) {
+            if ($from.node(depth).type.name !== 'taskItem') continue;
+            const row = jumpEditor.view.nodeDOM($from.before(depth));
+            if (row) {
+                row.scrollIntoView({ block: 'center', behavior: 'instant' });
+                row.classList.remove('todo-jump-target');
+                void row.offsetWidth;
+                row.classList.add('todo-jump-target');
+                setTimeout(() => row.classList.remove('todo-jump-target'), 1500);
+            }
+            break;
+        }
+    });
     const liveTodo = resolveLiveTodoForJump(todo);
     if (liveTodo) {
         resolvedTodo = {
@@ -26864,12 +26978,12 @@ function createTodoDateHeading(label, count, isToday) {
     caption.textContent = `${label} · ${count}`; row.appendChild(caption);
     if (isToday) {
         const add = document.createElement('button'); add.type = 'button'; add.className = 'todo-today-add';
-        add.textContent = '＋'; add.title = '新增今日全天待办'; add.setAttribute('aria-label', '新增今日全天待办');
+        add.textContent = '＋'; add.title = t('新增今日全天待办'); add.setAttribute('aria-label', t('新增今日全天待办'));
         const form = document.createElement('form'); form.className = 'todo-today-form'; form.hidden = true;
         const input = document.createElement('input'); input.type = 'text'; input.required = true; input.maxLength = 500;
-        input.placeholder = '输入今日待办'; input.setAttribute('aria-label', '今日待办标题');
-        const submit = document.createElement('button'); submit.type = 'submit'; submit.textContent = '添加';
-        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = '取消';
+        input.placeholder = t('输入今日待办'); input.setAttribute('aria-label', t('今日待办标题'));
+        const submit = document.createElement('button'); submit.type = 'submit'; submit.textContent = t('添加');
+        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = t('取消');
         const error = document.createElement('div'); error.className = 'todo-today-error'; error.setAttribute('role', 'alert');
         form.append(input, submit, cancel, error); row.appendChild(add);
         add.addEventListener('click', () => { form.hidden = false; input.focus(); });
@@ -26886,7 +27000,7 @@ function createTodoDateHeading(label, count, isToday) {
                 await createCalendarTodo(title, { startDate: date, endDate: date, allDay: true,
                     reminderMinutes: null, color: calendarModel.randomCalendarColor() });
                 input.value = ''; input.focus();
-            } catch (exception) { error.textContent = exception?.message || String(exception); }
+            } catch (exception) { error.textContent = translateText(exception?.message || String(exception)); }
             finally { submit.disabled = false; add.disabled = false; cancel.disabled = false; }
         });
         heading.append(row, form);
@@ -26925,16 +27039,19 @@ function renderTodoDateView(todoContainer, todos, settings) {
         }
     }
     const items = groups[settings.dateFilter] || [];
-    const sections = todoDateFilter.groupDateList(items, settings.dateFilter);
+    const sections = todoDateFilter.groupDateList(items, settings.dateFilter, t);
+    if (settings.dateFilter === 'today' && groups.overdue.length) {
+        sections.push({ key: 'overdue', label: t('逾期') + ' · ' + groups.overdue.length, items: groups.overdue });
+    }
     const displayEntries = sections.flatMap(section => [
         ...(section.label ? [{ section }] : []),
         ...section.items.map(todo => ({ todo }))
     ]);
-    const renderKey = `todo::date::${settings.scope}::${settings.dateFilter}::${today}::${JSON.stringify(items.map(item => [item.bundlePath, item.stableId, item.kindIndex, item.checked, item.completedAt, item.text, item.textSegments, item.calendar]))}`;
+    const renderKey = `todo::date::${settings.scope}::${settings.dateFilter}::${today}::${currentAppLanguage}::${JSON.stringify(sections.flatMap(section => section.items).map(item => [item.bundlePath, item.stableId, item.kindIndex, item.checked, item.completedAt, item.text, item.textSegments, item.calendar]))}`;
     if (todoContainer.dataset.renderKey === renderKey && todoContainer.childElementCount > 0) return;
     workspaceTodoRenderChunkToken += 1;
     const token = workspaceTodoRenderChunkToken;
-    const context = `${settings.scope}::${settings.dateFilter}::${today}`;
+    const context = `${currentAppLanguage}::${settings.scope}::${settings.dateFilter}::${today}`;
     const keyFor = item => JSON.stringify([item.bundlePath, item.stableId || null, item.kindIndex]);
     const signatureFor = item => JSON.stringify([item.text, item.textSegments, item.calendar, item.documentTitle, item.lineNumber]);
     if (todoContainer.__todoDateComplete && todoContainer.__todoDateContext === context && todoContainer.querySelector(':scope > .todo-date-heading')) {
@@ -26978,7 +27095,7 @@ function renderTodoDateView(todoContainer, todos, settings) {
         for (const node of existing.values()) node.remove();
         for (const node of existingSections.values()) node.remove();
         const empty = todoContainer.querySelector(':scope > .sidebar-empty');
-        if (items.length) empty?.remove();
+        if (displayEntries.length) empty?.remove();
         else if (!empty) {
             const placeholder = document.createElement('div'); placeholder.className = 'sidebar-empty';
             placeholder.textContent = t('此分类暂无待办。'); todoContainer.appendChild(placeholder);
@@ -26992,7 +27109,7 @@ function renderTodoDateView(todoContainer, todos, settings) {
     todoContainer.__todoDateComplete = false;
     const heading = createTodoDateHeading(t(labels[settings.dateFilter]), items.length, settings.dateFilter === 'today');
     todoContainer.appendChild(heading);
-    if (!items.length) {
+    if (!displayEntries.length) {
         const empty = document.createElement('div');
         empty.className = 'sidebar-empty';
         empty.textContent = t('此分类暂无待办。');
@@ -27402,7 +27519,7 @@ function renderPomodoroPanel() {
     const cyclePill = document.createElement('div');
     cyclePill.className = 'pomodoro-cycle-pill';
     cyclePill.setAttribute('data-pomodoro-cycle-pill', '');
-    cyclePill.innerHTML = `<span aria-hidden="true">🍅</span><span>${t('今日第 ')}${getPomodoroDisplayedCycleCount()}${t(' 个番茄钟')}</span>`;
+    cyclePill.innerHTML = `<span aria-hidden="true">🍅</span><span>${t('今日第 {count} 个番茄钟', { count: getPomodoroDisplayedCycleCount() })}</span>`;
 
     const controls = document.createElement('div');
     controls.className = 'pomodoro-controls';
@@ -27448,7 +27565,7 @@ function renderPomodoroPanel() {
     const skipButton = document.createElement('button');
     skipButton.type = 'button';
     skipButton.className = 'pomodoro-circle-button';
-    skipButton.setAttribute('aria-label', '跳过');
+    skipButton.setAttribute('aria-label', t('跳过'));
     skipButton.innerHTML = '<i class="fa-solid fa-forward-step" aria-hidden="true"></i>';
     skipButton.addEventListener('click', () => {
         if (pomodoroState.phase === 'work' || pomodoroState.phase === 'work-paused') {
@@ -27469,7 +27586,9 @@ function renderPomodoroPanel() {
     caption.className = 'pomodoro-caption';
     caption.setAttribute('data-pomodoro-caption', '');
     if (isPomodoroRunningPhase(pomodoroState.phase) && Number.isFinite(pomodoroState.endsAt)) {
-        caption.textContent = `结束于 ${new Date(pomodoroState.endsAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`;
+        caption.textContent = t('结束于 {time}', {
+            time: new Date(pomodoroState.endsAt).toLocaleTimeString(document.documentElement.lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        });
     } else if (pomodoroState.phase === 'work-paused') {
         caption.textContent = t('已暂停');
     } else if (pomodoroState.phase === 'idle') {
@@ -27515,8 +27634,8 @@ function renderPomodoroPanel() {
             const ratio = max === min ? 0 : (currentValue - min) / (max - min);
             slider.value = String(currentValue);
             slider.style.setProperty('--pomodoro-slider-progress', `${Math.round(ratio * 100)}%`);
-            valueEl.textContent = `${currentValue} 分钟`;
-            rangeHint.textContent = `每格 ${step} 分钟 · 范围 ${min}-${max}`;
+            valueEl.textContent = t('{count} 分钟', { count: currentValue });
+            rangeHint.textContent = t('每格 {step} 分钟 · 范围 {min}-{max}', { step, min, max });
         };
 
         const commitDuration = (nextValue, options = {}) => {
@@ -27710,7 +27829,7 @@ function updatePomodoroRuntimeDisplay() {
         }
     }
     if (cyclePill) {
-        cyclePill.innerHTML = `<span aria-hidden="true">🍅</span><span>${t('今日第 ')}${getPomodoroDisplayedCycleCount()}${t(' 个番茄钟')}</span>`;
+        cyclePill.innerHTML = `<span aria-hidden="true">🍅</span><span>${t('今日第 {count} 个番茄钟', { count: getPomodoroDisplayedCycleCount() })}</span>`;
     }
 }
 
@@ -29308,7 +29427,7 @@ function showTabContextMenu(event, tabId) {
     if (importButton) importButton.hidden = !tab?.path || !isMarkdownFilePath(tab.path);
     const pinButton = document.getElementById('tab-menu-pin-toggle');
     if (pinButton) {
-        pinButton.textContent = tab?.pinned ? '取消固定标签页' : '固定标签页';
+        pinButton.textContent = t(tab?.pinned ? '取消固定标签页' : '固定标签页');
     }
     menu.classList.add('show');
     positionContextMenu(menu, event, { kind: 'tab', minWidth: 156 });
@@ -29345,7 +29464,7 @@ async function importMarkdownTabIntoWorkspace(tabId) {
         return true;
     } catch (error) {
         if (created) { try { fs.rmSync(target, { recursive: true, force: true }); } catch { /* leave partial output for inspection */ } }
-        alert(`${t('导入工作空间失败：')}${error.message}`);
+        alert(`${t('导入工作空间失败：')}${translateText(error.message)}`);
         return false;
     }
 }
@@ -29386,7 +29505,7 @@ async function restorePinnedEditorTabs() {
 
 function schedulePinnedEditorTabRestore() {
     window.setTimeout(() => {
-        void restorePinnedEditorTabs();
+        void restorePinnedEditorTabs().then(() => window.documentCommands?.restoreDrafts());
     }, 0);
 }
 
@@ -29875,12 +29994,6 @@ function openEditFileLinkModal(label, destination) {
     const labelInput = document.getElementById('edit-file-link-label');
     const pathInput = document.getElementById('edit-file-link-path');
     const cancel = document.getElementById('edit-file-link-cancel');
-    const english = currentAppLanguage === 'en';
-    document.getElementById('edit-file-link-title').textContent = english ? 'Edit link' : '编辑链接';
-    document.getElementById('edit-file-link-label-text').textContent = english ? 'Display name' : '显示名称';
-    document.getElementById('edit-file-link-path-text').textContent = english ? 'Target path' : '目标路径';
-    cancel.textContent = english ? 'Cancel' : '取消';
-    document.getElementById('edit-file-link-save').textContent = english ? 'Save' : '保存';
     labelInput.value = label;
     pathInput.value = destination;
     modal.classList.add('show');
@@ -30294,7 +30407,7 @@ async function openPreviewImageWithChosenApp(imagePath) {
 
 function copyPreviewImage(imagePath) {
     if (!imagePath || !fs.existsSync(imagePath)) {
-        alert(`图片不存在：${imagePath || '未知路径'}`);
+        alert(`图片不存在：${imagePath || t('未知路径')}`);
         return;
     }
 
@@ -30398,7 +30511,7 @@ function decoratePreviewImages() {
         const handle = document.createElement('button');
         handle.type = 'button';
         handle.className = 'preview-image-resize-handle';
-        handle.title = '拖拽调整图片宽度';
+        handle.title = t('拖拽调整图片宽度');
         wrapper.appendChild(handle);
     }
 
@@ -30466,7 +30579,7 @@ function decoratePreviewVideos() {
             player.preload = 'metadata';
             player.playsInline = true;
             player.setAttribute('controlslist', 'nodownload noremoteplayback');
-            player.setAttribute('title', label || 'video');
+            player.setAttribute('title', label || t('视频'));
             player.contentEditable = 'false';
             playerShell.appendChild(player);
         }
@@ -30482,8 +30595,8 @@ function decoratePreviewVideos() {
 
         playerShell.dataset.kangarooVideoAvailable = hasPlayableSource ? '1' : '0';
         playerShell.dataset.kangarooVideoMissing = hasPlayableSource ? '0' : '1';
-        fallback.textContent = hasPlayableSource ? '' : '视频无法预览';
-        player.setAttribute('title', label || 'video');
+        fallback.textContent = hasPlayableSource ? '' : t('视频无法预览');
+        player.setAttribute('title', label || t('视频'));
         if (sourceUrl) {
             if (player.getAttribute('src') !== sourceUrl) {
                 player.setAttribute('src', sourceUrl);
@@ -31014,7 +31127,7 @@ function getMarkdownSearchMatches(content, queryInput, options = {}) {
         const line = lines[index];
         const jumpTarget = getSearchJumpTarget(line);
         const kind = jumpTarget.preferredKind || 'body';
-        const displayText = normalizeSearchTargetText(line) || line.trim() || '(空行)';
+        const displayText = normalizeSearchTargetText(line) || line.trim() || t('(空行)');
         const matched = matchSearchText(displayText, query, { kind });
         if (!matched) continue;
         const snippet = buildFuzzySearchSnippet(displayText, matched.ranges);
@@ -31171,12 +31284,12 @@ function getDocumentJsonSearchMatches(documentJson, queryInput, options = {}) {
         const searchableText = String(text || '').trim();
         const matched = matchSearchText(searchableText, query, { kind: kind || 'body' });
         if (!matched) return;
-        const snippet = buildFuzzySearchSnippet(searchableText || '(空行)', matched.ranges);
+        const snippet = buildFuzzySearchSnippet(searchableText || t('(空行)'), matched.ranges);
 
         pushMatch({
             lineNumber: Number.isInteger(lineNumber) ? lineNumber : (kindIndex + 1),
-            text: searchableText || '(空行)',
-            snippet: snippet.text || searchableText || '(空行)',
+            text: searchableText || t('(空行)'),
+            snippet: snippet.text || searchableText || t('(空行)'),
             matchRanges: snippet.ranges,
             matchType: matched.matchType,
             matchedBy: matched.matchedBy,
@@ -31286,7 +31399,7 @@ function getDocumentJsonSearchMatches(documentJson, queryInput, options = {}) {
 
                 pushMatch({
                     lineNumber: lineNumber,
-                    text: label || path.basename(href) || '(空行)',
+                    text: label || path.basename(href) || t('(空行)'),
                     snippet: snippet.text || searchableText,
                     matchRanges: snippet.ranges,
                     matchType: matched.matchType,
@@ -31333,8 +31446,8 @@ function buildIndexedSearchMatch(text, queryInput, options = {}) {
 
     return {
         lineNumber,
-        text: searchableText || '(空行)',
-        snippet: snippet.text || searchableText || '(空行)',
+        text: searchableText || t('(空行)'),
+        snippet: snippet.text || searchableText || t('(空行)'),
         matchRanges: snippet.ranges,
         matchType: matched.matchType,
         matchedBy: matched.matchedBy,
@@ -31814,6 +31927,9 @@ async function renderToolbarSearchResults(query = currentSearchQuery) {
         container.appendChild(loadingState);
         container.classList.add('show');
 
+        const scanRoot = workspaceRootPath;
+        const stale = () => requestToken !== toolbarSearchRequestToken || scanRoot !== workspaceRootPath;
+        const standalone = window.documentCommands?.searchMarkdown(trimmedQuery, stale);
         let indexedMatches = [];
         try {
             if (workspaceRootPath && !workspaceTodoWorkerDisabled && ensureWorkspaceTodoWorker(workspaceRootPath)) {
@@ -31832,6 +31948,8 @@ async function renderToolbarSearchResults(query = currentSearchQuery) {
         }
         if (requestToken !== toolbarSearchRequestToken) return;
 
+        indexedMatches.push(...(await standalone || []));
+        if (stale()) return;
         const activeBundlePath = window.currentPath ? path.resolve(window.currentPath) : '';
         const liveMatches = activeBundlePath && window.editor
             ? getSearchMatches(window.editor.getValue(), trimmedQuery).map((match) => ({
@@ -31871,7 +31989,7 @@ async function renderToolbarSearchResults(query = currentSearchQuery) {
         const item = document.createElement('button');
         item.type = 'button';
         item.className = 'toolbar-search-item';
-        const kindLabel = escapeHtml(match.kindLabel || t('正文'));
+        const kindLabel = escapeHtml(t(match.kindLabel || '正文'));
         const metaParts = [];
         if (match.lineNumber) {
             metaParts.push(currentAppLanguage === 'en' ? `Line ${match.lineNumber}` : `第 ${match.lineNumber} 行`);
@@ -31880,7 +31998,8 @@ async function renderToolbarSearchResults(query = currentSearchQuery) {
             metaParts.push(escapeHtml(match.meta));
         }
         if (match.matchedBy && match.matchedBy !== '原文') {
-            metaParts.push(escapeHtml(match.matchedBy));
+            const fuzzy = /^拼音容错 (\d+)$/.exec(match.matchedBy);
+            metaParts.push(escapeHtml(fuzzy ? t('拼音容错 {distance}', { distance: fuzzy[1] }) : t(match.matchedBy)));
         }
         item.innerHTML = `
             <div class="toolbar-search-meta">
@@ -31921,36 +32040,59 @@ function flushToolbarSearchRender(query = document.getElementById('toolbar-searc
 }
 
 
-function cleanUnusedImages(markdown, documentJson = null, bundlePath = window.currentPath) {
-    const imageDirs = getImageResourceDirCandidates(bundlePath).filter((dir) => fs.existsSync(dir));
-    if (!imageDirs.length) return;
+// Only retire previously embedded images from the managed directory. Never
+// sweep arbitrary files, imported assets, Markdown sidecars or linked paths.
+function managedImages(doc) {
+    const names = new Set();
+    function visit(node) {
+        if (node?.type === 'image') {
+            const src = decodeRelativePathSegments(String(node.attrs?.src || ''));
+            const hit = /^(?:\.\/)?attachments\/images\/([^/\\]+)$/i.exec(src);
+            if (hit && isImageFilePath(hit[1]) && !hit[1].startsWith('.')) names.add(hit[1]);
+        }
+        node?.content?.forEach(visit);
+    }
+    visit(doc);
+    return names;
+}
 
-    const structuredDocument = documentJson || window.editor?.getDocumentJson?.() || null;
-    const used = structuredDocument
-        ? getUsedImageEntriesFromDocumentJson(structuredDocument)
-        : getUsedImageEntries(markdown);
+function managedDirectoryIsSafe(bundle) {
+    try {
+        return [bundle, path.join(bundle, 'attachments'), getImageResourceDirPath(bundle)]
+            .every(dir => fs.lstatSync(dir).isDirectory());
+    } catch { return false; }
+}
 
-    for (const imageDir of imageDirs) {
-        for (const entryName of fs.readdirSync(imageDir)) {
-            if (used.has(entryName)) continue;
+function cleanUnusedImages(tab, markdown, doc) {
+    const previous = tab.savedImages;
+    tab.savedImages = managedImages(doc);
+    if (!previous?.size || !doc || !managedDirectoryIsSafe(tab.path)) return;
+    const references = (markdown + '\n' + JSON.stringify(doc)).normalize().toLowerCase();
+    for (const name of previous) {
+        if (tab.savedImages.has(name) || [name, encodeURIComponent(name)].some(value =>
+            references.includes(value.normalize().toLowerCase()))) continue;
+        const target = path.join(getImageResourceDirPath(tab.path), name);
+        try {
+            if (!fs.lstatSync(target).isFile()) continue;
+            const result = movePathToTrash(target, { type: 'image', bundlePath: tab.path });
+            if (result.ok) (tab.retiredImages ??= new Map()).set(name, result.item);
+        } catch { /* An offline resource must not turn a successful save into a failure. */ }
+    }
+}
 
-            const entryPath = path.join(imageDir, entryName);
-            const stat = fs.statSync(entryPath);
-
-            if (stat.isDirectory()) {
-                continue;
-            }
-
-            const trashResult = movePathToTrash(entryPath, {
-                type: 'image',
-                bundlePath
-            });
-
-            if (trashResult?.ok) {
-                console.log('移入回收站的图片资源:', entryName);
-            }
+function restoreManagedImages(tab, doc) {
+    if (!tab?.retiredImages?.size || !tab.path || !managedDirectoryIsSafe(tab.path)) return false;
+    let changed = false;
+    for (const name of managedImages(doc)) {
+        const item = tab.retiredImages.get(name);
+        if (!item || item.originalPath !== path.join(getImageResourceDirPath(tab.path), name)) continue;
+        if (fs.existsSync(item.originalPath)) { tab.retiredImages.delete(name); continue; }
+        if (restoreTrashItem(item)) {
+            tab.retiredImages.delete(name);
+            changed = true;
         }
     }
+    return changed;
 }
 
 function getUsedAttachmentEntries(markdown, options = {}) {
@@ -32362,7 +32504,7 @@ async function handleCleanupUnreferencedAttachments() {
         scheduleAttachmentPanelRefresh();
         return true;
     } catch (error) {
-        alert(`${t('清理未引用附件失败。')} ${error?.message || error}`);
+        alert(`${t('清理未引用附件失败。')} ${translateText(error?.message || error)}`);
         return false;
     }
 }
@@ -32656,6 +32798,7 @@ function schedulePreviewSync(mode = 'cursor') {
 
 function handleEditorContentChanged() {
     if (suppressDocumentStateSync) return;
+    window.documentCommands?.scheduleFocusCount();
     editorChangeToken += 1;
 
     if (pendingAttachmentDeleteSnapshot && !shouldApplyPendingAttachmentDeleteSnapshot()) {
@@ -32861,7 +33004,7 @@ function renderOutlineList(context = null) {
     if (!outlineContainer.children.length) {
         const emptyState = document.createElement('div');
         emptyState.className = 'sidebar-empty';
-        emptyState.innerText = '当前文档还没有标题，写下 # 标题 后这里就会显示大纲。';
+        emptyState.innerText = t('当前文档还没有标题，写下 # 标题 后这里就会显示大纲。');
         outlineContainer.appendChild(emptyState);
     }
 }
@@ -33381,16 +33524,34 @@ function highlightEditorLine(lineNumber) {
 // ==============================
 // UI 绑定
 // ==============================
-document.getElementById('outline-mini')?.addEventListener('click', () => {
-    const open = document.body.classList.toggle('outline-peek-open');
-    document.getElementById('outline-mini')?.setAttribute('aria-expanded', String(open));
-});
-document.getElementById('outline-float')?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !document.body.classList.contains('outline-peek-mode')) return;
-    document.body.classList.remove('outline-peek-open');
-    document.getElementById('outline-mini')?.setAttribute('aria-expanded', 'false');
-    document.activeElement?.blur?.();
-});
+{
+    const mini = document.getElementById('outline-mini');
+    const overlay = document.getElementById('outline-float');
+    let pinned = false;
+    let dismissTimer;
+    function showOutline(open) {
+        clearTimeout(dismissTimer);
+        if (!open) pinned = false;
+        document.body.classList.toggle('outline-peek-open', open);
+        mini.setAttribute('aria-expanded', String(open));
+    }
+    mini.addEventListener('click', () => { pinned = !pinned; showOutline(pinned); });
+    mini.addEventListener('focus', () => { if (mini.matches(':focus-visible')) showOutline(true); });
+    mini.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') showOutline(true); });
+    overlay.addEventListener('pointerenter', () => clearTimeout(dismissTimer));
+    overlay.addEventListener('pointerleave', () => {
+        if (!pinned) dismissTimer = setTimeout(() => showOutline(false), 160);
+    });
+    document.addEventListener('pointerdown', event => {
+        if (!overlay.contains(event.target) && mini.getAttribute('aria-expanded') === 'true') showOutline(false);
+    }, true);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !event.isComposing) showOutline(false);
+    });
+    overlay.addEventListener('focusout', event => {
+        if (!pinned && event.relatedTarget && !overlay.contains(event.relatedTarget)) showOutline(false);
+    });
+}
 let outlineScrollFrame = 0;
 document.addEventListener('scroll', (event) => {
     const host = window.editor?.host;
@@ -33662,8 +33823,8 @@ document.getElementById('timeline-todo-menu-delete')?.addEventListener('click', 
     const target = diaryTodoContextTarget;
     hideTimelineTodoContextMenu();
     if (!target) return;
-    const label = getTimelineTodoItemDisplayText(target) || '这条待办';
-    if (!confirm(`要删除“${label}”吗？`)) {
+    const label = getTimelineTodoItemDisplayText(target) || t('这条待办');
+    if (!confirm(t('要删除“{name}”吗？', { name: label }))) {
         return;
     }
     await deleteTimelineTodoItem(target);
@@ -34372,6 +34533,7 @@ ipcRenderer.on('bundle:openExternal', (_, folderPath) => {
 });
 
 ipcRenderer.on('menu:action', async (_, action) => {
+    if (window.documentCommands && Object.hasOwn(window.documentCommands.actions, action)) return window.documentCommands.actions[action]();
     switch (action) {
     case 'pasteAttachmentCopy':
         await pasteEditorAttachmentCopy();
@@ -34468,6 +34630,7 @@ if (document.readyState === 'loading') {
     void bootstrapStartupUi();
 }
 ipcRenderer.on('app-language-changed', (_, language) => {
+    if (renderedLanguage === normalizeLanguage(language) && currentAppLanguage === renderedLanguage) return;
     applyAppLanguage(language);
     applyLocalizedChromeText();
     const settingsLanguage = document.getElementById('settings-language');
@@ -34622,6 +34785,9 @@ try {
     const { mountCalendarWorkspace } = nodeRequire(path.join(__dirname, 'calendar-ui.js'));
     const { createReminderController } = nodeRequire(path.join(__dirname, 'calendar-reminders.js'));
     const calendarApi = {
+        t,
+        translateText,
+        get language() { return currentAppLanguage === 'en' ? 'en' : 'zh-CN'; },
         syncNavigation: updateRightSidebarButtons,
         diaryDateKeys: getDiaryDateKeys,
         async openDiaryForDate(dateKey) {
@@ -34723,8 +34889,8 @@ try {
         storage: localStorage,
         notify: reminder => ipcRenderer.invoke('calendar:notify', {
             key: reminder.key,
-            title: '待办提醒',
-            body: `${reminder.todo.text || '待办'} · ${reminder.todo.documentTitle || ''}`
+            title: t('待办提醒'),
+            body: `${reminder.todo.text || t('待办')} · ${reminder.todo.documentTitle || ''}`
         }),
         onChange: () => window.dispatchEvent(new CustomEvent('kangaroo:calendar-reminders-changed'))
     });

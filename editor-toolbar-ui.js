@@ -157,18 +157,27 @@ function createEditorToolbarUi({ document, getEditor, getTabId, runCommand, befo
 
     // Ctrl/Cmd+Shift+S belongs to Save As in this application, not strikethrough.
     const shortcuts = { undo: 'Z', redo: 'Shift+Z', bold: 'B', underline: 'U', 'task-list': 'T', 'bullet-list': 'Shift+8', 'ordered-list': 'Shift+7', blockquote: 'Shift+B', 'code-block': 'Alt+C' };
+    const staticLabels = {
+        undo: '撤销', redo: '重做', 'bullet-list': '无序列表', 'ordered-list': '有序列表',
+        bold: '加粗', underline: '下划线', strike: '删除线', 'insert-date': '插入当前日期'
+    };
+    function shortcutTitle(label, shortcut) {
+        const keys = modifier + '+' + shortcut;
+        return document.documentElement.lang === 'en' ? `${label} (${keys})` : `${label}（${keys}）`;
+    }
     function refreshLabels() {
         for (const b of document.querySelectorAll('#editor-toolbar [data-tool]')) {
             const shortcut = shortcuts[b.dataset.tool];
-            const label = b.title.replace(/（.*）$/, '');
-            b.title = shortcut ? `${label}（${modifier}+${shortcut}）` : label;
+            const key = staticLabels[b.dataset.tool];
+            const label = key ? t(key) : b.title.replace(/(?:（.*）| \(.*\))$/, '');
+            b.title = shortcut ? shortcutTitle(label, shortcut) : label;
             b.setAttribute('aria-label', b.title);
             if (shortcut) b.setAttribute('aria-keyshortcuts', `${modifier === 'Cmd' ? 'Meta' : 'Control'}+${shortcut}`);
         }
         if (opened && !isCurrent(opened.saved)) hide();
         for (const b of panels['heading-menu'].querySelectorAll('[data-heading-level]')) {
             const level = Number(b.dataset.headingLevel);
-            b.title = level ? `${b.textContent}（${modifier}+${level}）` : t('正文');
+            b.title = level ? shortcutTitle(b.textContent, level) : t('正文');
             if (level) b.setAttribute('aria-keyshortcuts', `${modifier === 'Cmd' ? 'Meta' : 'Control'}+${level}`);
         }
         panels['make-link'].querySelector('.toolbar-panel-title').textContent = t('插入链接');
