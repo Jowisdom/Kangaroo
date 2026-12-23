@@ -1744,7 +1744,7 @@ const KangarooLink = Link.extend({
 
 // The picker edits the existing task schedule; its controls never become document text.
 function openInlineTaskDatePicker(editor, taskId, anchor, triggerPos = null) {
-    document.querySelector('.inline-task-calendar')?.remove();
+    document.querySelector('.inline-task-calendar')?.dispatchEvent(new Event('dismiss'));
     const task = getTaskItemNodeByStableId(editor, taskId);
     if (!task) return;
     const old = task.node.attrs.calendar;
@@ -1760,6 +1760,7 @@ function openInlineTaskDatePicker(editor, taskId, anchor, triggerPos = null) {
     const rect = anchor;
     let closed = false;
     const close = () => { if (closed) return; closed = true; document.removeEventListener('pointerdown', outside, true); popup.remove(); };
+    popup.addEventListener('dismiss', close, { once: true });
     const outside = event => { if (!popup.contains(event.target)) close(); };
     const choose = async date => {
         const found = getTaskItemNodeByStableId(editor, taskId);
@@ -1780,7 +1781,11 @@ function openInlineTaskDatePicker(editor, taskId, anchor, triggerPos = null) {
         popup.replaceChildren();
         const make = (label, fn, className = '') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = className; b.addEventListener('click', fn); return b; };
         const header = document.createElement('div'); header.className = 'inline-task-calendar-header';
-        header.append(make('‹', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1, 12); render(); }, 'month-nav'), document.createTextNode(month.toLocaleDateString(getWysiwygI18n().language, { year: 'numeric', month: 'long' })), make('›', () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1, 12); render(); }, 'month-nav'));
+        const previous = make('‹', () => moveMonth(-1), 'month-nav');
+        const next = make('›', () => moveMonth(1), 'month-nav');
+        previous.setAttribute('aria-label', wt('上个月'));
+        next.setAttribute('aria-label', wt('下个月'));
+        header.append(previous, document.createTextNode(month.toLocaleDateString(getWysiwygI18n().language, { year: 'numeric', month: 'long' })), next);
         const shortcuts = document.createElement('div'); shortcuts.className = 'inline-task-calendar-shortcuts';
         const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
         shortcuts.append(make(wt('今天'), () => choose(localTaskDate(new Date()))), make(wt('明天'), () => choose(localTaskDate(tomorrow))));
@@ -1801,7 +1806,20 @@ function openInlineTaskDatePicker(editor, taskId, anchor, triggerPos = null) {
         popup.style.top = `${Math.max(8, below + bounds.height <= window.innerHeight - 8 ? below : Math.min(rect.top - bounds.height - 5, window.innerHeight - bounds.height - 8))}px`;
         (popup.querySelector(`[data-date="${selected}"]`) || popup.querySelector('[data-date]'))?.focus();
     };
+    function moveMonth(delta) {
+        const last = new Date(month.getFullYear(), month.getMonth() + delta + 1, 0, 12);
+        last.setDate(Math.min(Number(selected.slice(-2)), last.getDate()));
+        month = last;
+        selected = localTaskDate(month);
+        render();
+    }
     popup.addEventListener('keydown', event => {
+        if (event.isComposing || event.keyCode === 229) return;
+        if (event.key === 'PageUp' || event.key === 'PageDown') {
+            event.preventDefault();
+            moveMonth(event.key === 'PageUp' ? -1 : 1);
+            return;
+        }
         if (event.key === 'Escape') { event.preventDefault(); close(); editor.view.focus(); return; }
         const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
         if (!step) return;

@@ -31,6 +31,9 @@ app.whenReady().then(async () => {
             const assert = nodeRequire('assert/strict');
             const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
             await waitForEditorReady();
+            // The welcome view keeps the editor mounted but hides its layout.
+            await createEmptyTab();
+            assert.ok(window.editor.getRootElement().checkVisibility(), 'A visible editor is required for line measurements');
             window.editor.setValue('- [ ] 项目方案', { emitChange: true });
             const tiptap = window.editor.editor;
             tiptap.setEditable(true);
@@ -52,8 +55,16 @@ app.whenReady().then(async () => {
                 assert.ok(bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight);
             };
             assertCalendarFits();
+            const initialMonth = document.activeElement.dataset.date.slice(0, 7);
             document.querySelector('.inline-task-calendar-header .month-nav:last-child').click();
             assertCalendarFits();
+            const nextDate = document.activeElement.dataset.date;
+            assert.notEqual(nextDate.slice(0, 7), initialMonth);
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+            assert.equal(document.activeElement.dataset.date, calendarModel.addCalendarDays(nextDate, -1));
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true }));
+            assert.equal(document.activeElement.dataset.date.slice(0, 7), initialMonth);
             document.querySelector('.inline-task-calendar-shortcuts button').click();
             await wait(300);
             let task = window.editor.getTodoItems()[0];
@@ -67,6 +78,7 @@ app.whenReady().then(async () => {
             range.selectNodeContents(badge.parentElement);
             range.setEndBefore(badge);
             const textRects = Array.from(range.getClientRects()).filter(rect => rect.width > 0);
+            assert.ok(textRects.length, 'The task text must be laid out before the date');
             const textEnd = textRects[textRects.length - 1];
             const badgeRect = badge.getBoundingClientRect();
             assert.ok(badgeRect.left - textEnd.right >= 0 && badgeRect.left - textEnd.right < 20, 'The date sits directly after the task text');

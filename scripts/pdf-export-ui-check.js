@@ -71,7 +71,15 @@ app.whenReady().then(async () => {
                 alerts = []; await ipcRenderer.invoke('test:selections', choices); await handleAppMenuAction(name);
                 return { alerts, count: await ipcRenderer.invoke('test:dialogCount') };
             }
-            for (const p of [unsupported, empty, ordinary]) {
+            const opened = await action('open', [selected(ordinary)]);
+            assert.equal(opened.count, 1);
+            assert.deepEqual(opened.alerts, []);
+            assert.equal(window.currentPath, path.join(ordinary, 'text.md'), 'A folder with one Markdown file opens that file');
+            assert.equal(fs.readFileSync(window.currentPath, 'utf8'), 'ordinary');
+            await closeEditorTab(activeTabId);
+            const ambiguous = dir('several-notes');
+            for (const name of ['a.md', 'b.markdown']) fs.writeFileSync(path.join(ambiguous, name), name);
+            for (const p of [unsupported, empty, ambiguous]) {
                 const state = await action('open', [selected(p)]);
                 assert.equal(state.count, 1); assert.ok(state.alerts[0].includes('请选择有效的 Kangaroo 或 TextBundle'));
             }

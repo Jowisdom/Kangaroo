@@ -130,6 +130,7 @@ app.whenReady().then(async () => {
                     document.documentElement.dataset.theme = theme;
                     const boundary = rightBoundary.getBoundingClientRect();
                     const tableBounds = root.querySelector('table').getBoundingClientRect();
+                    assert.ok(wrapperForSize.scrollWidth <= wrapperForSize.clientWidth, 'Auto layout includes the outer border inside the viewport');
                     assert.ok(Math.abs(boundary.height - tableBounds.height) < 1, 'The outer resize target must span the full right border');
                     assert.ok(Math.abs(boundary.right - tableBounds.right) < 1, 'The target must align with the right table edge: '+JSON.stringify({right:boundary.right,table:tableBounds.right}));
                     assert.strictEqual(getComputedStyle(rightBoundary).cursor, getComputedStyle(root.querySelector('.kangaroo-table-column-handle')).cursor);

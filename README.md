@@ -17,6 +17,16 @@ Kangaroo is a local-first Markdown notebook for macOS, Windows and Linux. Open a
 
 ## 4.0.0 · 与原生 Mac 版同步的文档操作
 
+**4.0.0 修订版** · 已安装早期 4.0.0 的用户可重新下载安装。修复表格右边缘拖动和侧栏快捷键冲突，完善待办日期的跨月键盘操作、侧栏搜索与 PDF 导出验证。
+
+**4.0.0 revised build** · If you installed the first 4.0.0 build, download and install it again for updated table resizing, sidebar shortcuts and keyboard navigation in the date picker.
+
+| 目录 / Workspace | 搜索 / Search | 日历 / Calendar | 待办 / Tasks | 附件 / Files | 番茄钟 / Pomodoro |
+| --- | --- | --- | --- | --- | --- |
+| Ctrl+Shift+E | Ctrl+Shift+F | Ctrl+Shift+K | Ctrl+Shift+J | Ctrl+Shift+A | Ctrl+Shift+M |
+
+在设置的侧边栏页面可更换或取消绑定。On Mac use Command instead of Ctrl. Change or clear shortcuts in Settings → Sidebars.
+
 - 按 Ctrl+P 快速打开笔记，支持拼音和相对路径。按 Ctrl+Shift+T 重新打开刚关闭的标签。Mac 请用 ⌘ 代替 Ctrl，用 Option 代替 Alt。
 - 用 Ctrl+Alt+F 在当前笔记查找和替换，Ctrl+G 跳到下一处，Ctrl+Shift+D 切换专注写作。F6 和 Shift+F6 在可见区域间移动。
 - 工作空间搜索包含未打开的 Markdown。右键可新建附件文件或文件夹。导出 Markdown 时，请连同新目录中的本地资源一起移动。

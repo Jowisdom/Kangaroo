@@ -6174,9 +6174,7 @@
         .shortcut-row { display: flex; align-items: center; gap: 8px; }
         #shortcut-list { display: grid; gap: 6px; }
         .shortcut-row label { flex: 1; min-width: 0; color: var(--text-soft); }
-        .shortcut-row input { width: 145px; text-align: center; cursor: pointer; }
-        .shortcut-row button { padding: 8px 10px; border: 1px solid var(--button-border); border-radius: 8px; color: var(--text); background: var(--panel-soft); cursor: pointer; }
-        .shortcut-error { color: var(--danger); min-height: 1.3em; }
+        .shortcut-row select { width: min(185px, 62%); }
         .settings-actions {
             display: flex;
             flex-wrap: wrap;
@@ -7024,6 +7022,9 @@
         .kangaroo-prosemirror td > p, .kangaroo-prosemirror th > p { margin: 0; }
         .kangaroo-prosemirror .selectedCell::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--accent) 17%, transparent); pointer-events: none; }
         .kangaroo-table-surface { position: relative; box-sizing: border-box; }
+        /* Leave the last track flexible so collapsed borders and fractional
+           viewport pixels fit inside the declared table width. */
+        .kangaroo-table-surface > table > colgroup > col:last-child { width: auto !important; }
         .kangaroo-table-resize-controls { position: absolute; inset: 0; pointer-events: none; }
         .kangaroo-table-resize-handle { position: absolute; top: 0; bottom: 0; width: 10px; box-sizing: border-box; pointer-events: auto; cursor: col-resize; opacity: 0; touch-action: none; }
         .kangaroo-table-column-handle { transform: translateX(-50%); }
@@ -9457,6 +9458,9 @@
                         </div>
                         <input id="settings-todo-spacing" type="range" min="0" max="12" step="1" value="3">
                     </div>
+                    <h3 id="settings-sidebar-shortcuts" class="settings-section-title">快捷键</h3>
+                    <div id="shortcut-list"></div>
+                    <div id="sidebar-shortcut-hint" class="settings-hint"></div>
                 </section>
                 <section id="settings-panel-outline" class="settings-panel" aria-labelledby="settings-tab-outline" hidden>
                     <div class="settings-field">

@@ -27,6 +27,7 @@ app.whenReady().then(async () => {
             });
         });
         require('../main'); await ready;
+        window.webContents.setBackgroundThrottling(false);
         await window.webContents.executeJavaScript(String.raw`(async () => {
             const assert = nodeRequire('assert/strict');
             const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -59,13 +60,19 @@ app.whenReady().then(async () => {
             const hiddenOffset = new DOMMatrixReadOnly(getComputedStyle(header).transform).m41;
             assert.equal(hiddenOffset, 24, 'Closed drawer content starts offset to the right');
             assert.match(getComputedStyle(panel).clipPath, /100%/, 'Closed drawer is clipped at the editor edge');
+            // Inspect the actual transition at its midpoint even on a busy or hidden window.
+            const seekTransition = () => {
+                const transition = header.getAnimations().find(animation => animation.transitionProperty === 'transform');
+                assert.ok(transition, 'Drawer header animates its transform');
+                transition.currentTime = transition.effect.getTiming().duration / 2;
+            };
             mini.click(); assert.equal(getComputedStyle(panel).visibility, 'visible');
-            await wait(80);
+            seekTransition();
             const openingOffset = new DOMMatrixReadOnly(getComputedStyle(header).transform).m41;
             assert.ok(openingOffset > 0 && openingOffset < hiddenOffset, 'Drawer slides in from the right');
             await wait(330);
             assert.ok(Math.abs(new DOMMatrixReadOnly(getComputedStyle(header).transform).m41) < 1, 'Drawer reaches its open position');
-            mini.click(); await wait(80);
+            mini.click(); seekTransition();
             const closingOffset = new DOMMatrixReadOnly(getComputedStyle(header).transform).m41;
             assert.ok(closingOffset > 0 && closingOffset < hiddenOffset, 'Drawer slides out to the right');
             await wait(330);

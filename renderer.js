@@ -103,6 +103,17 @@ const IS_MACOS = processRef.platform === 'darwin';
 const IS_LINUX = processRef.platform === 'linux';
 const USE_SEPARATE_DOCUMENT_PICKERS = processRef.platform === 'win32' || IS_LINUX;
 const SHORTCUT_MODIFIER_LABEL = IS_MACOS ? 'Cmd' : 'Ctrl';
+// Keep Cmd/Ctrl + 1–6 available for headings and Shift + 7–9 for lists.
+const SIDEBAR_SHORTCUTS_KEY = 'kangaroo.sidebar.shortcuts.v1';
+const SIDEBAR_SHORTCUTS = [
+    ['workspace', '目录树', 'sidebar-tab-workspace', 'Primary+Shift+E'],
+    ['search', '搜索', 'sidebar-tab-search', 'Primary+Shift+F'],
+    ['calendar', '日历', 'sidebar-tab-calendar', 'Primary+Shift+K'],
+    ['todo', '待办', 'todo-toggle-button', 'Primary+Shift+J'],
+    ['attachment', '附件', 'attachment-toggle-button', 'Primary+Shift+A'],
+    ['pomodoro', '番茄钟', 'pomodoro-toggle-button', 'Primary+Shift+M']
+];
+const SIDEBAR_KEYS = ['', ...SIDEBAR_SHORTCUTS.map(row => row[3]), 'Primary+7', 'Primary+8', 'Primary+9'];
 const APP_LANGUAGE_KEY = 'codex.app.language.v1';
 const KANGAROO_INTERNAL_SLICE_MIME = 'application/x-kangaroo-slice+json';
 const KANGAROO_WORKSPACE_ENTRY_MIME = 'application/x-kangaroo-workspace-entry+json';
@@ -494,6 +505,9 @@ function applyLocalizedChromeText() {
     setLocalizedText('settings-tab-appearance', t('外观与语言'));
     setLocalizedText('settings-tab-editor', t('编辑器'));
     setLocalizedText('settings-tab-sidebars', t('侧边栏'));
+    setLocalizedText('settings-sidebar-shortcuts', t('快捷键'));
+    setLocalizedText('sidebar-shortcut-hint', t('选择已占用的快捷键会交换两项设置。标题快捷键保持不变。'));
+    updateSidebarShortcutHints();
     setLocalizedText('settings-tab-outline', t('大纲'));
     setLocalizedText('settings-section-editor-text', t('字体与排版'));
     setLocalizedText('settings-section-editor-media', t('媒体卡片'));
@@ -10707,6 +10721,9 @@ function reorderEditorTabs(draggedId, targetId, placeAfter = false) {
 }
 
 function focusToolbarSearch() {
+    if (document.body.classList.contains('writing-focus')) window.documentCommands?.actions.focusWriting(false);
+    if (document.body.classList.contains('sidebar-collapsed')) saveSidebarVisibilityPreference(true);
+    if (currentSidebarTab !== 'search') setSidebarTab('search');
     const input = document.getElementById('toolbar-search-input');
     if (!input) return;
     input.focus();
@@ -11103,6 +11120,7 @@ function updateRightSidebarButtons() {
     }
 
     updateRightSidebarToggleButton();
+    updateSidebarShortcutHints();
 }
 
 function updateRightSidebarHeader() {
@@ -13924,7 +13942,12 @@ function updateSidebarToggleButton() {
 
 function applySidebarVisibility(visible) {
     const isVisible = Boolean(visible);
+    const wasHidden = document.body.classList.contains('sidebar-collapsed');
     document.body.classList.toggle('sidebar-collapsed', !isVisible);
+    if (currentSidebarTab === 'search') {
+        if (!isVisible) suspendSidebarSearch();
+        else if (wasHidden && currentSearchQuery) scheduleToolbarSearchRender(currentSearchQuery);
+    }
     updateSidebarToggleButton();
     return isVisible;
 }
@@ -14299,7 +14322,104 @@ function setupRightSidebarResizeHandle() {
     });
 }
 
-localStorage.removeItem('kangaroo.sidebar.shortcuts.v1');
+function loadSidebarShortcuts() {
+    let stored;
+    try { stored = JSON.parse(localStorage.getItem(SIDEBAR_SHORTCUTS_KEY)); } catch { /* defaults */ }
+    const bindings = {};
+    const taken = new Set();
+    // Preserve safe custom bindings first, even if they displace a default.
+    for (const [id] of SIDEBAR_SHORTCUTS) {
+        const value = stored?.[id];
+        if (!SIDEBAR_KEYS.includes(value)) continue;
+        bindings[id] = taken.has(value) ? '' : value;
+        if (value) taken.add(value);
+    }
+    for (const [id, , , key] of SIDEBAR_SHORTCUTS) {
+        bindings[id] ??= taken.has(key) ? '' : key;
+    }
+    return bindings;
+}
+function formatSidebarKey(value) {
+    return value ? value.replace('Primary', SHORTCUT_MODIFIER_LABEL) : t('未设置');
+}
+function renderSidebarShortcutSettings(bindings) {
+    const list = document.getElementById('shortcut-list');
+    list.replaceChildren();
+    for (const [id, label] of SIDEBAR_SHORTCUTS) {
+        const row = document.createElement('div');
+        row.className = 'shortcut-row settings-field';
+        const name = document.createElement('label');
+        const select = document.createElement('select');
+        name.htmlFor = select.id = 'shortcut-' + id;
+        name.textContent = t(label);
+        for (const value of SIDEBAR_KEYS) select.add(new Option(formatSidebarKey(value), value));
+        select.value = bindings[id];
+        select.addEventListener('change', () => {
+            // Reassigning a combination swaps the two controls without duplicates.
+            if (select.value) {
+                for (const [other] of SIDEBAR_SHORTCUTS) {
+                    if (other !== id && bindings[other] === select.value) {
+                        bindings[other] = bindings[id];
+                        document.getElementById('shortcut-' + other).value = bindings[id];
+                    }
+                }
+            }
+            bindings[id] = select.value;
+        });
+        row.append(name, select);
+        list.append(row);
+    }
+}
+function updateSidebarShortcutHints() {
+    const bindings = loadSidebarShortcuts();
+    for (const [id, , buttonId] of SIDEBAR_SHORTCUTS) {
+        const button = document.getElementById(buttonId);
+        const binding = bindings[id];
+        const label = button.getAttribute('aria-label');
+        button.title = binding ? label + ' (' + formatSidebarKey(binding) + ')' : label;
+        if (binding) button.setAttribute('aria-keyshortcuts', binding.replace('Primary', IS_MACOS ? 'Meta' : 'Control'));
+        else button.removeAttribute('aria-keyshortcuts');
+    }
+}
+async function activateSidebarShortcut(id) {
+    const calendarWasOpen = calendarWorkspace?.isOpen();
+    if (id === 'calendar') {
+        if (calendarWasOpen) await calendarWorkspace.close();
+        else await calendarWorkspace?.open();
+        return;
+    }
+    if (id === 'workspace' || id === 'search') {
+        if (calendarWasOpen) await calendarWorkspace.close();
+        const search = document.getElementById('toolbar-search-input');
+        if (!calendarWasOpen && currentSidebarTab === id && !document.body.classList.contains('sidebar-collapsed')) {
+            search.blur();
+            saveSidebarVisibilityPreference(false);
+            return;
+        }
+        saveSidebarVisibilityPreference(true);
+        setSidebarTab(id);
+        if (id === 'search') requestAnimationFrame(() => {
+            if (currentSidebarTab === 'search' && search.checkVisibility() && !document.body.classList.contains('sidebar-collapsed')) search.focus();
+        });
+        return;
+    }
+    toggleRightSidebarTab(id);
+}
+window.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.altKey || event.isComposing || event.keyCode === 229) return;
+    if (IS_MACOS ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey) return;
+    const key = event.shiftKey ? /^Key([A-Z])$/.exec(event.code)?.[1] : /^(?:Digit|Numpad)([789])$/.exec(event.code)?.[1];
+    if (!key) return;
+    const binding = (event.shiftKey ? 'Primary+Shift+' : 'Primary+') + key;
+    if (!SIDEBAR_KEYS.includes(binding)) return;
+    if (document.querySelector('body.writing-focus, .settings-modal.show, dialog[open], .text-input-modal.show, .font-picker-modal.show, .inline-task-calendar')) return;
+    const bindings = loadSidebarShortcuts();
+    const id = SIDEBAR_SHORTCUTS.find(([name]) => bindings[name] === binding)?.[0];
+    if (!id || (id === 'pomodoro' && !isFeatureEnabled(id))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!event.repeat) void activateSidebarShortcut(id);
+}, true);
 
 function normalizeOutlineSettings(settings = {}) {
     const value = (name, min, max) => {
@@ -14354,6 +14474,7 @@ function openSettingsModal() {
     const featureVisibility = loadFeatureVisibilitySettings();
     const trashSettings = loadTrashSettings();
     syncOutlineSettingsControls(loadOutlineSettings());
+    renderSidebarShortcutSettings(loadSidebarShortcuts());
 
     document.getElementById('settings-language').value = currentAppLanguage;
     document.getElementById('settings-theme').value = theme;
@@ -14541,6 +14662,8 @@ function syncInlineMediaPositionControls() {
 }
 
 async function handleSaveSettings() {
+    const shortcuts = Object.fromEntries(SIDEBAR_SHORTCUTS.map(([id]) => [id, document.getElementById('shortcut-' + id).value]));
+    localStorage.setItem(SIDEBAR_SHORTCUTS_KEY, JSON.stringify(shortcuts));
     saveOutlineSettings(readOutlineSettingsControls());
     const nextLanguage = normalizeLanguage(document.getElementById('settings-language').value);
     const uiFontControl = document.querySelector('.settings-font-dropdown[data-role="ui"]');
@@ -14591,6 +14714,9 @@ function resetLayoutSettings() {
     saveRightSidebarLayoutSettings(DEFAULT_RIGHT_SIDEBAR_LAYOUT_SETTINGS);
     applyDiaryPanelVisibility(DEFAULT_RIGHT_SIDEBAR_LAYOUT_SETTINGS.visible, { persist: false });
     saveInlineMediaPositionSettings(DEFAULT_INLINE_MEDIA_POSITION_SETTINGS);
+    localStorage.removeItem(SIDEBAR_SHORTCUTS_KEY);
+    renderSidebarShortcutSettings(loadSidebarShortcuts());
+    updateSidebarShortcutHints();
     saveOutlineSettings(DEFAULT_OUTLINE_SETTINGS);
     syncOutlineSettingsControls(DEFAULT_OUTLINE_SETTINGS);
     saveFeatureVisibilitySettings(DEFAULT_FEATURE_VISIBILITY_SETTINGS);
@@ -24516,6 +24642,7 @@ function setSidebarTab(tab) {
         return toggleRightSidebarTab(normalizedTab);
     }
 
+    if (currentSidebarTab === 'search' && normalizedTab !== 'search') suspendSidebarSearch();
     currentSidebarTab = normalizedTab;
     if (normalizedTab !== 'search') {
         document.getElementById('toolbar-search-input')?.blur?.();
@@ -31903,6 +32030,7 @@ async function renderToolbarSearchResults(query = currentSearchQuery) {
         return;
     }
 
+    if (currentSidebarTab !== 'search' || document.body.classList.contains('sidebar-collapsed')) return;
     const searchScope = currentSearchScope === 'workspace' ? 'workspace' : 'document';
     if (searchScope === 'document' && !window.editor) {
         container.innerHTML = '';
@@ -32018,6 +32146,15 @@ async function renderToolbarSearchResults(query = currentSearchQuery) {
 
     container.classList.add('show');
     setActiveSearchMatchIndex(0, { scrollIntoView: false });
+}
+
+function suspendSidebarSearch() {
+    ++toolbarSearchRequestToken;
+    window.clearTimeout(toolbarSearchRenderTimer);
+    toolbarSearchRenderTimer = null;
+    document.getElementById('toolbar-search-input')?.blur();
+    document.getElementById('toolbar-search-results')?.classList.remove('show');
+    activeSearchMatchIndex = -1;
 }
 
 function scheduleToolbarSearchRender(query) {
@@ -34283,7 +34420,13 @@ document.getElementById('preview-image-menu-open-with').addEventListener('click'
     await openPreviewImageWithChosenApp(target);
 });
 document.getElementById('toolbar-search-input').addEventListener('input', (event) => {
-    scheduleToolbarSearchRender(event.target.value);
+    currentSearchQuery = event.target.value;
+    const tab = getActiveTab();
+    if (tab) tab.searchQuery = currentSearchQuery;
+    ++toolbarSearchRequestToken;
+    currentSearchMatches = [];
+    activeSearchMatchIndex = -1;
+    scheduleToolbarSearchRender(currentSearchQuery);
 });
 document.getElementById('toolbar-search-input').addEventListener('focus', (event) => {
     if (event.target.value.trim()) {
@@ -34302,19 +34445,14 @@ document.getElementById('toolbar-search-scope').addEventListener('click', () => 
     flushToolbarSearchRender(document.getElementById('toolbar-search-input').value || '');
 });
 document.getElementById('toolbar-search-input').addEventListener('keydown', (event) => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === 'Escape') {
-        if (toolbarSearchRenderTimer) {
-            window.clearTimeout(toolbarSearchRenderTimer);
-            toolbarSearchRenderTimer = null;
-        }
-        document.getElementById('toolbar-search-results').classList.remove('show');
-        activeSearchMatchIndex = -1;
-        event.target.blur();
+        suspendSidebarSearch();
         return;
     }
 
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        flushToolbarSearchRender(event.target.value);
+        if (toolbarSearchRenderTimer) flushToolbarSearchRender(event.target.value);
         if (!currentSearchMatches.length) return;
         event.preventDefault();
         const direction = event.key === 'ArrowDown' ? 1 : -1;
@@ -34326,7 +34464,7 @@ document.getElementById('toolbar-search-input').addEventListener('keydown', (eve
     }
 
     if (event.key === 'Enter') {
-        flushToolbarSearchRender(event.target.value);
+        if (toolbarSearchRenderTimer) flushToolbarSearchRender(event.target.value);
         const targetMatch = currentSearchMatches[
             activeSearchMatchIndex >= 0 ? activeSearchMatchIndex : 0
         ];
